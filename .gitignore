@@ -1,49 +1,72 @@
-# WordPress core
+# WordPress core. The root bootstrap files already tracked in the repository are
+# retained deliberately; new core PHP files are ignored.
 /wp-admin/
 /wp-includes/
 /*.php
 !/index.php
 
-# Sensitive configuration
+# Sensitive and environment-specific configuration.
 /wp-config.php
+/wp-config-*.php
 /.htaccess
-/.htaccess.bk
+/.htaccess.*
+/.env
+/.env.*
+!/.env.example
+*.pem
+*.key
 
-# Generated/local files
+# Runtime output, caches, upgrades and backups.
 /local-xdebuginfo.php
 /debug.log
 /wp-content/debug.log
 /wp-content/cache/
+/wp-content/litespeed/
 /wp-content/upgrade/
 /wp-content/backups/
+/wp-content/backup*/
 /wp-content/ai1wm-backups/
 
-# User uploads
+# User-managed media.
 /wp-content/uploads/
 
-# Plugins — ignore third-party plugins
-/wp-content/plugins/*
+# Third-party plugins are installed outside version control. Add a deliberate
+# exception only when an owned custom plugin is introduced and documented.
+/wp-content/plugins/
 
-# Keep custom plugins if you create any
-!/wp-content/plugins/your-custom-plugin/
-
-# Themes — ignore all themes except the custom theme
+# Ignore all themes except the owned journal theme.
 /wp-content/themes/*
 !/wp-content/themes/twentytwentyfour-unilaglaw/
+!/wp-content/themes/twentytwentyfour-unilaglaw/**
 
-# Keep the test for article, issue, volume and authors
-!/wp-content/themes/twentytwentyfour-unilaglaw/tools/dev-audit-relationship.php
-relationship-audit.txt
-/wp-content/litespeed/qc.curr.ddash
-/wp-content/litespeed/qc.last.ddash
+# Temporary relationship diagnostics and their output are never production
+# source. Copy the diagnostic into a local/staging environment only when needed,
+# then remove it after use.
 /wp-content/themes/twentytwentyfour-unilaglaw/tools/
-# Editor and OS files
-.vscode/
-.DS_Store
-Thumbs.db
+relationship-audit.txt
+**/relationship-audit.txt
 
-# Database exports and archives
+# Database exports, archives and common backup files.
 *.sql
+*.sql.gz
+*.sqlite
+*.sqlite3
+*.db
+*.bak
+*.backup
 *.zip
 *.tar
+*.tar.gz
+*.tgz
 *.gz
+
+# SFTP/deployment and local tooling configuration.
+/.vscode/
+/.idea/
+/.ftpconfig
+/.sftp-config.json
+/sftp-config.json
+
+# Operating-system files.
+.DS_Store
+Thumbs.db
