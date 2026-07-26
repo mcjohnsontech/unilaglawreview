@@ -29,8 +29,8 @@ $volume_title    = $volume ? get_the_title( $volume ) : '';
 $issue_title_raw = $current_issue ? get_the_title( $current_issue ) : '';
 
 $badge_parts = array();
-if ( $volume_title )    $badge_parts[] = 'Volume ' . $volume_title;
-if ( $issue_title_raw ) $badge_parts[] = 'Issue '  . $issue_title_raw;
+if ( $volume_title )    $badge_parts[] = unilaglaw_format_journal_label( $volume_title, 'volume' );
+if ( $issue_title_raw ) $badge_parts[] = unilaglaw_format_journal_label( $issue_title_raw, 'issue' );
 $badge_parts[] = $issue_year;
 $badge_text = implode( ' · ', $badge_parts );
 
@@ -103,7 +103,7 @@ $archive_url = get_post_type_archive_link( 'article' ) ?: home_url( '/articles/'
           <dt><?php esc_html_e( 'Cite as', 'unilaglaw' ); ?></dt>
           <dd><?php
             echo $volume_title
-              ? esc_html( sprintf( '(%s) %s UNILAG L. Rev.', $issue_year, $volume_title ) )
+              ? esc_html( sprintf( '(%s) %s UNILAG L. Rev.', $issue_year, unilaglaw_format_journal_label( $volume_title, 'volume', 'bare' ) ) )
               : 'UNILAG L. Rev.';
           ?></dd>
           <dt><?php esc_html_e( 'ISSN', 'unilaglaw' ); ?></dt>
@@ -132,7 +132,7 @@ $archive_url = get_post_type_archive_link( 'article' ) ?: home_url( '/articles/'
   <div class="wrap">
     <div class="section-label" style="margin-bottom:36px;">
       <span class="num">01</span>
-      <span><?php printf( esc_html__( 'Lead article · %s', 'unilaglaw' ), $volume_title ? esc_html( 'Volume ' . $volume_title ) : esc_html__( 'Current Volume', 'unilaglaw' ) ); ?></span>
+      <span><?php printf( esc_html__( 'Lead article · %s', 'unilaglaw' ), $volume_title ? esc_html( unilaglaw_format_journal_label( $volume_title, 'volume' ) ) : esc_html__( 'Current Volume', 'unilaglaw' ) ); ?></span>
     </div>
 
     <?php if ( $lead_article ) :
@@ -145,7 +145,6 @@ $archive_url = get_post_type_archive_link( 'article' ) ?: home_url( '/articles/'
       $la_affil    = ( $la_author1 && function_exists( 'get_field' ) ) ? get_field( 'institution', $la_author1->ID ) : '';
       if ( ! $la_affil && $la_author1 ) $la_affil = wp_strip_all_tags( get_the_excerpt( $la_author1 ) );
       $la_pages     = function_exists( 'get_field' ) ? get_field( 'page_count',     $lead_article->ID ) : '';
-      $la_footnotes = function_exists( 'get_field' ) ? get_field( 'footnote_count', $lead_article->ID ) : '';
       $la_words     = str_word_count( wp_strip_all_tags( get_the_content( null, false, $lead_article ) ) );
       $la_readtime  = max( 1, (int) round( $la_words / 250 ) );
     ?>
@@ -154,7 +153,7 @@ $archive_url = get_post_type_archive_link( 'article' ) ?: home_url( '/articles/'
         <?php if ( $la_cat ) : ?>
           <div style="font-family:var(--mono);font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--accent);margin-bottom:18px;"><?php echo esc_html( $la_cat ); ?></div>
         <?php endif; ?>
-        <h2 class="h-serif" style="font-size:clamp(32px,4vw,56px);margin:0 0 24px;"><?php echo wp_kses_post( get_the_title( $lead_article ) ); ?></h2>
+        <h2 class="h-serif" style="font-size:clamp(32px,4vw,56px);margin:0 0 24px;"><?php echo esc_html( get_the_title( $lead_article ) ); ?></h2>
         <?php if ( $la_abstract ) : ?>
           <p class="lead" style="margin:0 0 28px;"><?php echo wp_kses_post( wp_trim_words( $la_abstract, 40, '&hellip;' ) ); ?></p>
         <?php elseif ( has_excerpt( $lead_article ) ) : ?>
@@ -235,7 +234,7 @@ $archive_url = get_post_type_archive_link( 'article' ) ?: home_url( '/articles/'
             <div class="toc-num"><?php echo esc_html( sprintf( '%02d', $i + 1 ) ); ?></div>
             <div>
               <div class="toc-cat"><?php echo esc_html( $ta_label ); ?></div>
-              <div class="toc-title"><?php echo wp_kses_post( get_the_title( $article ) ); ?></div>
+              <div class="toc-title"><?php echo esc_html( get_the_title( $article ) ); ?></div>
             </div>
             <div class="toc-author">
               <?php if ( $ta_author1 ) :
@@ -345,7 +344,7 @@ $forum_placeholders = array(
       <div>
         <div class="imgslot" data-label="<?php esc_attr_e( 'Editor portrait', 'unilaglaw' ); ?>" style="aspect-ratio:4/5;min-height:0;"></div>
         <div style="margin-top:18px;font-family:var(--serif);font-style:italic;font-size:19px;color:var(--ink);"><?php esc_html_e( 'Editor-in-Chief', 'unilaglaw' ); ?></div>
-        <div style="font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-4);margin-top:4px;"><?php echo $volume_title ? esc_html( 'Volume ' . $volume_title ) : esc_html__( 'UNILAG Law Review', 'unilaglaw' ); ?></div>
+        <div style="font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-4);margin-top:4px;"><?php echo $volume_title ? esc_html( unilaglaw_format_journal_label( $volume_title, 'volume' ) ) : esc_html__( 'UNILAG Law Review', 'unilaglaw' ); ?></div>
       </div>
       <div>
         <p class="pullquote"><?php esc_html_e( "A law review's most important obligation is to publish what the moment demands — not what the moment finds comfortable.", 'unilaglaw' ); ?></p>

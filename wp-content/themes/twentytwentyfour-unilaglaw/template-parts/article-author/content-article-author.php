@@ -21,8 +21,9 @@ $institution = function_exists( 'get_field' ) ? get_field( 'institution', $post_
 $email       = function_exists( 'get_field' ) ? get_field( 'email', $post_id ) : '';
 $bio         = function_exists( 'get_field' ) ? get_field( 'author_bio', $post_id ) : '';
 $photo       = function_exists( 'get_field' ) ? get_field( 'profile_picture', $post_id ) : '';
-$photo_url   = is_array( $photo ) && ! empty( $photo['sizes']['medium_large'] ) ? $photo['sizes']['medium_large'] : ( is_array( $photo ) ? ( $photo['url'] ?? '' ) : '' );
-$photo_alt   = is_array( $photo ) && ! empty( $photo['alt'] ) ? $photo['alt'] : $author_name;
+$photo_data  = unilaglaw_normalize_image( $photo, $author_name );
+$photo_url   = $photo_data['url'];
+$photo_alt   = $photo_data['alt'];
 
 $author_articles = unilaglaw_get_articles_by_author( $post_id );
 $article_count   = count( $author_articles );
@@ -50,7 +51,7 @@ $article_count   = count( $author_articles );
         </p>
       <?php endif; ?>
       <?php if ( $bio ) : ?>
-        <p class="lead" style="margin-top:24px;max-width:65ch;"><?php echo esc_html( $bio ); ?></p>
+        <div class="lead" style="margin-top:24px;max-width:65ch;"><?php echo wp_kses_post( wpautop( $bio ) ); ?></div>
       <?php endif; ?>
       <?php if ( $email ) : ?>
         <p style="margin-top:20px;">
@@ -82,14 +83,14 @@ $article_count   = count( $author_articles );
           $a_citation = function_exists( 'get_field' ) ? get_field( 'citation', $article->ID ) : '';
 
           $a_context = array();
-          if ( $a_volume ) $a_context[] = sprintf( __( 'Vol. %s', 'unilaglaw' ), get_the_title( $a_volume ) );
-          if ( $a_issue )  $a_context[] = sprintf( __( 'Iss. %s', 'unilaglaw' ), get_the_title( $a_issue ) );
+          if ( $a_volume ) $a_context[] = unilaglaw_format_journal_label( get_the_title( $a_volume ), 'volume', 'short' );
+          if ( $a_issue )  $a_context[] = unilaglaw_format_journal_label( get_the_title( $a_issue ), 'issue', 'short' );
         ?>
           <a class="toc-row" href="<?php echo esc_url( get_permalink( $article ) ); ?>">
             <div class="toc-num"><?php echo esc_html( sprintf( '%02d', $i + 1 ) ); ?></div>
             <div>
               <div class="toc-cat"><?php echo esc_html( $a_label ); ?></div>
-              <div class="toc-title"><?php echo wp_kses_post( get_the_title( $article ) ); ?></div>
+              <div class="toc-title"><?php echo esc_html( get_the_title( $article ) ); ?></div>
             </div>
             <div class="toc-author">
               <?php echo $a_context ? esc_html( implode( ' · ', $a_context ) ) : esc_html( get_the_date( 'F j, Y', $article ) ); ?>

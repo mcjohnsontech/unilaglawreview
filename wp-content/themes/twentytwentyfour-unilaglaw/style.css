@@ -178,6 +178,40 @@ font-size: 0.95rem;
 color: var( --unilaglaw-accent );
 }
 
+.article-tool-button {
+	appearance: none;
+	background: transparent;
+	border: 0;
+	color: inherit;
+	cursor: pointer;
+	font: inherit;
+	padding: 0;
+	text-align: left;
+}
+
+@media print {
+	header,
+	footer,
+	.breadcrumb-bar,
+	.reader > .side,
+	.reader + section {
+		display: none !important;
+	}
+
+	.reader {
+		display: block;
+	}
+
+	.article {
+		max-width: none;
+	}
+
+	a {
+		color: #000;
+		text-decoration: none;
+	}
+}
+
 .archive-page {
 	max-width: 1040px;
 	margin: 0 auto;

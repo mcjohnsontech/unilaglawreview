@@ -55,6 +55,24 @@ function unilaglaw_enqueue_fonts() {
 add_action( 'wp_enqueue_scripts', 'unilaglaw_enqueue_fonts' );
 
 /**
+ * Load Article actions only on Article pages.
+ */
+function unilaglaw_enqueue_article_actions() {
+	if ( ! is_singular( 'article' ) ) {
+		return;
+	}
+
+	wp_enqueue_script(
+		'unilaglaw-article-actions',
+		get_stylesheet_directory_uri() . '/assets/js/article-actions.js',
+		array(),
+		wp_get_theme()->get( 'Version' ),
+		true
+	);
+}
+add_action( 'wp_enqueue_scripts', 'unilaglaw_enqueue_article_actions' );
+
+/**
  * Load child theme text domain for translations.
  *
  * @since 1.0.0

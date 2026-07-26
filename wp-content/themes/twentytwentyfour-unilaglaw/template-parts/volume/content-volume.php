@@ -20,6 +20,7 @@ $volume_articles = unilaglaw_get_volume_articles( $post_id );
 $article_count   = count( $volume_articles );
 $volume_year   = get_the_date( 'Y', $post_id );
 $volume_title  = get_the_title();
+$volume_label  = unilaglaw_format_journal_label( $volume_title, 'volume' );
 $cover         = get_the_post_thumbnail( $post_id, 'large' );
 ?>
 
@@ -29,9 +30,9 @@ $cover         = get_the_post_thumbnail( $post_id, 'large' );
     <div>
       <div class="eyebrow" style="margin-bottom:24px;">
         <span class="dot"></span>
-        <?php echo esc_html( sprintf( __( 'Volume %1$s · %2$s', 'unilaglaw' ), $volume_title, $volume_year ) ); ?>
+        <?php echo esc_html( sprintf( __( '%1$s · %2$s', 'unilaglaw' ), $volume_label, $volume_year ) ); ?>
       </div>
-      <h1><?php echo esc_html( sprintf( __( 'Volume %s', 'unilaglaw' ), $volume_title ) ); ?></h1>
+      <h1><?php echo esc_html( $volume_label ); ?></h1>
       <?php if ( has_excerpt() ) : ?>
         <p class="lead" style="margin-top:24px;max-width:60ch;"><?php echo wp_kses_post( get_the_excerpt() ); ?></p>
       <?php endif; ?>

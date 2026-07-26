@@ -49,11 +49,11 @@ krsort( $decades ); // Most recent decade first.
     </div>
     <div style="display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--rule);background:var(--paper);">
       <div style="padding:22px;border-right:1px solid var(--rule);">
-        <div style="font-family:var(--serif);font-size:44px;line-height:1;color:var(--ink);"><?php echo esc_html( $volume_count ?: '32' ); ?></div>
+        <div style="font-family:var(--serif);font-size:44px;line-height:1;color:var(--ink);"><?php echo esc_html( $volume_count ); ?></div>
         <div style="font-family:var(--mono);font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-4);margin-top:8px;"><?php esc_html_e( 'Volumes', 'unilaglaw' ); ?></div>
       </div>
       <div style="padding:22px;border-right:1px solid var(--rule);">
-        <div style="font-family:var(--serif);font-size:44px;line-height:1;color:var(--ink);"><?php echo esc_html( $article_count ?: '718' ); ?></div>
+        <div style="font-family:var(--serif);font-size:44px;line-height:1;color:var(--ink);"><?php echo esc_html( $article_count ); ?></div>
         <div style="font-family:var(--mono);font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-4);margin-top:8px;"><?php esc_html_e( 'Articles', 'unilaglaw' ); ?></div>
       </div>
       <div style="padding:22px;">
@@ -144,7 +144,7 @@ krsort( $decades ); // Most recent decade first.
                 <tr>
                   <td>
                     <span class="vol-num">
-                      <?php echo esc_html( 'VOL. ' . $vol_title_full . ' · ISS. ' . get_the_title( $issue ) ); ?>
+                      <?php echo esc_html( strtoupper( unilaglaw_format_journal_label( $vol_title_full, 'volume', 'short' ) . ' · ' . unilaglaw_format_journal_label( get_the_title( $issue ), 'issue', 'short' ) ) ); ?>
                     </span>
                   </td>
                   <td><span class="vol-title"><?php echo esc_html( $issue_excerpt ); ?></span></td>

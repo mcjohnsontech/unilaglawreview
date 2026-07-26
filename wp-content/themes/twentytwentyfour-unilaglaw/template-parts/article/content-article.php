@@ -24,11 +24,9 @@ $keywords   = function_exists( 'get_field' ) ? unilaglaw_get_article_keywords( g
 $pdf_file   = function_exists( 'get_field' ) ? get_field( 'pdf_file',       $post_id ) : null;
 $pdf_url    = $pdf_file ? unilaglaw_get_pdf_file_url( $pdf_file ) : '';
 $pub_date   = get_the_date( 'j F Y', $post_id );
-$vol_label  = $volume ? 'Vol. ' . get_the_title( $volume ) : '';
-$iss_label  = $issue  ? 'Iss. ' . get_the_title( $issue )  : '';
+$vol_label  = $volume ? unilaglaw_format_journal_label( get_the_title( $volume ), 'volume', 'bare' ) : '';
 $art_cat    = unilaglaw_get_article_type( $post_id );
 $page_count = function_exists( 'get_field' ) ? get_field( 'page_count',     $post_id ) : '';
-$fn_count   = function_exists( 'get_field' ) ? get_field( 'footnote_count', $post_id ) : '';
 $missing_relationships = array();
 
 if ( ! $issue ) {
@@ -51,6 +49,7 @@ $crumbs[] = '<span style="color:var(--ink);">' . esc_html( get_the_title() ) . '
 $next_article = null;
 if ( $issue ) {
 	$issue_arts = unilaglaw_get_issue_articles( $issue->ID );
+	$issue_article_count = count( $issue_arts );
 	foreach ( $issue_arts as $idx => $art ) {
 		if ( (int) $art->ID === $post_id && isset( $issue_arts[ $idx + 1 ] ) ) {
 			$next_article = $issue_arts[ $idx + 1 ];
@@ -75,18 +74,11 @@ if ( $issue ) {
     <div class="side-block">
       <h5><?php esc_html_e( 'Contents', 'unilaglaw' ); ?></h5>
       <?php
-      // Parse h2 headings from content to build the TOC.
-      $content = get_the_content();
-      preg_match_all( '/<h2[^>]*id=["\']([^"\']+)["\'][^>]*>(.*?)<\/h2>/is', $content, $matches, PREG_SET_ORDER );
-      if ( ! empty( $matches ) ) : ?>
+      $toc_items = unilaglaw_get_article_toc( get_the_content() );
+      if ( $toc_items ) : ?>
         <ol>
-          <?php foreach ( $matches as $m ) :
-            $anchor = esc_attr( $m[1] );
-            $label  = wp_strip_all_tags( $m[2] );
-            // Strip .secnum span text if present.
-            $label  = trim( preg_replace( '/^[IVX]+\.\s*/u', '', $label ) );
-          ?>
-            <li><a href="#<?php echo $anchor; ?>"><span class="n"><?php echo esc_html( strtok( wp_strip_all_tags( $m[2] ), '.' ) . '.' ); ?></span><span><?php echo esc_html( $label ); ?></span></a></li>
+          <?php foreach ( $toc_items as $toc_item ) : ?>
+            <li><a href="#<?php echo esc_attr( $toc_item['id'] ); ?>"><span class="n"><?php echo esc_html( $toc_item['number'] ); ?></span><span><?php echo esc_html( $toc_item['label'] ); ?></span></a></li>
           <?php endforeach; ?>
         </ol>
       <?php endif; ?>
@@ -115,7 +107,7 @@ if ( $issue ) {
       </div>
     <?php endif; ?>
 
-    <h1><?php the_title(); ?></h1>
+    <h1><?php echo esc_html( get_the_title() ); ?></h1>
 
     <?php if ( $missing_relationships ) : ?>
       <div class="article-relationship-notice" role="note">
@@ -171,10 +163,11 @@ if ( $issue ) {
           <li><a href="<?php echo esc_url( $pdf_url ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'Download PDF →', 'unilaglaw' ); ?></a></li>
         <?php endif; ?>
         <?php if ( $citation ) : ?>
-          <li><a href="#" onclick="navigator.clipboard&&navigator.clipboard.writeText('<?php echo esc_js( $citation ); ?>');return false;"><?php esc_html_e( 'Copy citation →', 'unilaglaw' ); ?></a></li>
+          <li><button type="button" class="article-tool-button" data-copy-citation="<?php echo esc_attr( $citation ); ?>" data-success-message="<?php esc_attr_e( 'Citation copied.', 'unilaglaw' ); ?>" data-error-message="<?php esc_attr_e( 'Citation could not be copied. Please select and copy it manually.', 'unilaglaw' ); ?>"><?php esc_html_e( 'Copy citation →', 'unilaglaw' ); ?></button></li>
         <?php endif; ?>
-        <li><a href="<?php echo esc_url( get_the_permalink() ); ?>#print"><?php esc_html_e( 'Print view →', 'unilaglaw' ); ?></a></li>
+        <li><button type="button" class="article-tool-button" data-print-article><?php esc_html_e( 'Print article →', 'unilaglaw' ); ?></button></li>
       </ul>
+      <p class="screen-reader-text" aria-live="polite" data-article-action-status></p>
     </div>
     <?php if ( $author1 ) : ?>
     <div class="side-block">
@@ -188,7 +181,7 @@ if ( $issue ) {
       <h5><?php esc_html_e( 'Subject', 'unilaglaw' ); ?></h5>
       <p style="letter-spacing:0;text-transform:none;">
         <?php if ( $art_cat ) echo esc_html( $art_cat ); ?>
-        <?php if ( ! empty( $keywords ) ) echo '<br>' . esc_html( implode( '<br>', $keywords ) ); ?>
+        <?php foreach ( $keywords as $keyword ) : ?><br><?php echo esc_html( $keyword ); ?><?php endforeach; ?>
       </p>
     </div>
     <?php endif; ?>
@@ -218,7 +211,7 @@ if ( $issue ) {
           <div style="font-family:var(--mono);font-size:11px;letter-spacing:.2em;color:var(--accent);">&larr; <?php esc_html_e( 'ALL ARTICLES', 'unilaglaw' ); ?></div>
           <h3 style="font-family:var(--serif);font-size:24px;font-weight:500;margin:0;line-height:1.2;"><?php echo esc_html( sprintf( __( 'Back to %s', 'unilaglaw' ), get_the_title( $issue ) ) ); ?></h3>
           <div style="font-family:var(--serif);font-style:italic;color:var(--ink-2);">
-            <?php printf( esc_html( _n( '%d article', '%d articles', $article_count ?? 0, 'unilaglaw' ) ), count( unilaglaw_get_issue_articles( $issue->ID ) ) ); ?>
+            <?php printf( esc_html( _n( '%d article', '%d articles', $issue_article_count, 'unilaglaw' ) ), esc_html( $issue_article_count ) ); ?>
           </div>
           <span class="read-more"><?php esc_html_e( 'View issue →', 'unilaglaw' ); ?></span>
         </a>

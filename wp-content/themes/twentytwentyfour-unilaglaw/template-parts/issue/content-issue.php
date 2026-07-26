@@ -16,6 +16,7 @@ $article_count  = count( $issue_articles );
 $volume_title   = $volume ? get_the_title( $volume ) : '';
 $issue_year     = get_the_date( 'Y', $post_id );
 $pub_date       = get_the_date( 'F j, Y', $post_id );
+$editor_note    = trim( (string) get_the_content() );
 
 $submissions_page = get_page_by_path( 'submissions' );
 $pdf_url = function_exists( 'get_field' ) ? unilaglaw_get_pdf_file_url( get_field( 'pdf_file', $post_id ) ) : '';
@@ -26,9 +27,9 @@ $rest_articles = array_slice( $issue_articles, 1 );
 
 // Eyebrow badge.
 $eyebrow_parts = array();
-if ( $volume_title ) $eyebrow_parts[] = 'Vol. ' . $volume_title;
+if ( $volume_title ) $eyebrow_parts[] = unilaglaw_format_journal_label( $volume_title, 'volume', 'short' );
 $issue_title = get_the_title();
-if ( $issue_title ) $eyebrow_parts[] = 'Iss. ' . $issue_title;
+if ( $issue_title ) $eyebrow_parts[] = unilaglaw_format_journal_label( $issue_title, 'issue', 'short' );
 if ( $issue_year ) $eyebrow_parts[] = strtoupper( get_the_date( 'F Y', $post_id ) );
 $eyebrow_text = implode( ' · ', $eyebrow_parts );
 ?>
@@ -43,8 +44,8 @@ $eyebrow_text = implode( ' · ', $eyebrow_parts );
       </div>
       <h1>
         <?php if ( $volume_title ) : ?>
-          <?php echo esc_html( sprintf( __( 'Volume %s,', 'unilaglaw' ), $volume_title ) ); ?><br>
-          <em><?php echo esc_html( $issue_title ? 'Issue ' . $issue_title . '.' : $pub_date . '.' ); ?></em>
+          <?php echo esc_html( unilaglaw_format_journal_label( $volume_title, 'volume' ) . ',' ); ?><br>
+          <em><?php echo esc_html( $issue_title ? unilaglaw_format_journal_label( $issue_title, 'issue' ) . '.' : $pub_date . '.' ); ?></em>
         <?php else : ?>
           <?php the_title(); ?>
         <?php endif; ?>
@@ -69,7 +70,7 @@ $eyebrow_text = implode( ' · ', $eyebrow_parts );
       <div class="imgslot" data-label="<?php esc_attr_e( 'Issue cover · 3:4', 'unilaglaw' ); ?>" style="aspect-ratio:3/4;"><?php echo $cover; ?></div>
       <dl class="hero-cite" style="margin-top:20px;">
         <dt><?php esc_html_e( 'Cite', 'unilaglaw' ); ?></dt>
-        <dd><?php echo $volume_title ? esc_html( sprintf( '(%s) %s UNILAG L. Rev.', $issue_year, $volume_title ) ) : 'UNILAG L. Rev.'; ?></dd>
+        <dd><?php echo $volume_title ? esc_html( sprintf( '(%s) %s UNILAG L. Rev.', $issue_year, unilaglaw_format_journal_label( $volume_title, 'volume', 'bare' ) ) ) : 'UNILAG L. Rev.'; ?></dd>
         <dt><?php esc_html_e( 'Articles', 'unilaglaw' ); ?></dt>
         <dd><?php echo esc_html( $article_count ); ?></dd>
         <dt><?php esc_html_e( 'Published', 'unilaglaw' ); ?></dt>
@@ -85,7 +86,7 @@ $eyebrow_text = implode( ' · ', $eyebrow_parts );
     <a class="jump-item" href="#articles"><span class="n">01</span>
       <?php printf( esc_html( _n( 'Articles · %d', 'Articles · %d', $article_count, 'unilaglaw' ) ), $article_count ); ?>
     </a>
-    <a class="jump-item" href="#editor"><span class="n">02</span> <?php esc_html_e( "Editor's note", 'unilaglaw' ); ?></a>
+    <?php if ( $editor_note ) : ?><a class="jump-item" href="#editor"><span class="n">02</span> <?php esc_html_e( "Editor's note", 'unilaglaw' ); ?></a><?php endif; ?>
   </div>
 </nav>
 
@@ -110,7 +111,7 @@ $eyebrow_text = implode( ' · ', $eyebrow_parts );
           01<?php echo $la_cat ? ' · ' . esc_html( strtoupper( $la_cat ) ) : ''; ?>
         </div>
         <h2 style="font-family:var(--serif);font-size:clamp(32px,3.6vw,48px);font-weight:500;margin:0 0 20px;line-height:1.08;">
-          <?php echo wp_kses_post( get_the_title( $lead_article ) ); ?>
+          <?php echo esc_html( get_the_title( $lead_article ) ); ?>
         </h2>
         <?php if ( $la_abstract ) : ?>
           <p style="font-family:var(--serif);font-size:18px;line-height:1.55;color:var(--ink-2);margin:0 0 24px;"><?php echo wp_kses_post( wp_trim_words( $la_abstract, 40, '&hellip;' ) ); ?></p>
@@ -145,17 +146,15 @@ $eyebrow_text = implode( ' · ', $eyebrow_parts );
           $a_cat      = unilaglaw_get_article_type( $article->ID );
           $a_label    = $a_cat ?: __( 'Article', 'unilaglaw' );
           $a_pages    = function_exists( 'get_field' ) ? get_field( 'page_count', $article->ID ) : '';
-          $a_fn       = function_exists( 'get_field' ) ? get_field( 'footnote_count', $article->ID ) : '';
           $a_meta     = array_filter( array(
             $a_pages ? $a_pages . ' pp' : '',
-            $a_fn    ? $a_fn . ' notes' : '',
           ) );
         ?>
           <a class="toc-row" href="<?php echo esc_url( get_permalink( $article ) ); ?>">
             <div class="toc-num"><?php echo esc_html( sprintf( '%02d', $i + 2 ) ); ?></div>
             <div>
               <div class="toc-cat"><?php echo esc_html( $a_label ); ?></div>
-              <div class="toc-title"><?php echo wp_kses_post( get_the_title( $article ) ); ?></div>
+              <div class="toc-title"><?php echo esc_html( get_the_title( $article ) ); ?></div>
             </div>
             <div class="toc-author">
               <?php if ( $a_author1 ) :
@@ -175,7 +174,7 @@ $eyebrow_text = implode( ' · ', $eyebrow_parts );
 </section>
 
 <!-- =================== EDITOR'S NOTE =================== -->
-<?php if ( get_the_content() ) : ?>
+<?php if ( $editor_note ) : ?>
 <section id="editor" style="padding:96px 0;background:var(--ink);color:#fff;">
   <div class="wrap">
     <div class="section-label" style="color:#c5c8cf;margin-bottom:32px;">

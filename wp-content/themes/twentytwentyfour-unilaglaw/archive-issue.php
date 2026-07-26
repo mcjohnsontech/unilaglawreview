@@ -41,7 +41,7 @@ $volumes_url = get_post_type_archive_link( 'volume' ) ?: home_url( '/volumes/' )
           <a href="<?php the_permalink(); ?>" style="display:grid;grid-template-columns:1fr auto;gap:32px;align-items:center;padding:24px 28px;background:var(--card);border:1px solid var(--rule);text-decoration:none;color:inherit;">
             <div>
               <?php if ( $vol ) : ?>
-                <div style="font-family:var(--mono);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--accent);margin-bottom:8px;"><?php echo esc_html( 'Vol. ' . get_the_title( $vol ) ); ?></div>
+                <div style="font-family:var(--mono);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--accent);margin-bottom:8px;"><?php echo esc_html( unilaglaw_format_journal_label( get_the_title( $vol ), 'volume', 'short' ) ); ?></div>
               <?php endif; ?>
               <h2 style="font-family:var(--serif);font-size:24px;font-weight:500;margin:0 0 6px;line-height:1.2;"><?php the_title(); ?></h2>
               <p style="font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-4);margin:0;">

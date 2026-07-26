@@ -24,9 +24,9 @@ $_ulr_footer_badge = '';
 if ( $_ulr_current_issue ) {
 	$_ulr_v = unilaglaw_get_acf_post_object( 'related_volume', $_ulr_current_issue->ID );
 	$_p = array();
-	if ( $_ulr_v ) $_p[] = 'Volume ' . get_the_title( $_ulr_v );
+	if ( $_ulr_v ) $_p[] = unilaglaw_format_journal_label( get_the_title( $_ulr_v ), 'volume' );
 	$_it = get_the_title( $_ulr_current_issue );
-	if ( $_it ) $_p[] = 'Issue ' . $_it;
+	if ( $_it ) $_p[] = unilaglaw_format_journal_label( $_it, 'issue' );
 	$_ulr_footer_badge = implode( ' · ', $_p );
 }
 ?>

@@ -31,19 +31,19 @@ if ( ! $relationships['author'] ) {
 <article id="post-<?php the_ID(); ?>" <?php post_class( 'archive-entry archive-article-entry' ); ?>>
 	<header class="archive-item-header">
 		<h2 class="archive-item-title">
-			<a href="<?php the_permalink(); ?>"><?php the_title(); ?></a>
+			<a href="<?php the_permalink(); ?>"><?php echo esc_html( get_the_title() ); ?></a>
 		</h2>
 
 		<p class="archive-item-meta">
 			<?php if ( $volume ) : ?>
 				<span class="archive-item-context">
-					<?php esc_html_e( 'Volume', 'unilaglaw' ); ?> <?php echo wp_kses_post( unilaglaw_get_related_post_link( $volume ) ); ?>
+					<?php echo wp_kses_post( unilaglaw_get_journal_post_link( $volume, 'volume', 'short' ) ); ?>
 				</span>
 			<?php endif; ?>
 
 			<?php if ( $issue ) : ?>
 				<span class="archive-item-context">
-					<?php esc_html_e( 'Issue', 'unilaglaw' ); ?> <?php echo wp_kses_post( unilaglaw_get_related_post_link( $issue ) ); ?>
+					<?php echo wp_kses_post( unilaglaw_get_journal_post_link( $issue, 'issue', 'short' ) ); ?>
 				</span>
 			<?php endif; ?>
 

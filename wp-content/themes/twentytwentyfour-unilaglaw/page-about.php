@@ -47,7 +47,7 @@ $placeholder_line = array(
 );
 
 $current_volume = unilaglaw_get_recent_volumes( 1 );
-$volume_label   = ! empty( $current_volume ) ? 'Volume ' . get_the_title( $current_volume[0] ) : __( 'Current volume', 'unilaglaw' );
+$volume_label   = ! empty( $current_volume ) ? unilaglaw_format_journal_label( get_the_title( $current_volume[0] ), 'volume' ) : __( 'Current volume', 'unilaglaw' );
 
 $advisory_board = array(
 	array( '01', __( 'Prof. Margaret Beazley AC QC', 'unilaglaw' ),    __( 'University of New South Wales', 'unilaglaw' ) ),
