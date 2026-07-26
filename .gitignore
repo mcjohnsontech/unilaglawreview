@@ -1,0 +1,43 @@
+# WordPress core
+/wp-admin/
+/wp-includes/
+/*.php
+!/index.php
+
+# Sensitive configuration
+/wp-config.php
+/.htaccess
+/.htaccess.bk
+
+# Generated/local files
+/local-xdebuginfo.php
+/debug.log
+/wp-content/debug.log
+/wp-content/cache/
+/wp-content/upgrade/
+/wp-content/backups/
+/wp-content/ai1wm-backups/
+
+# User uploads
+/wp-content/uploads/
+
+# Plugins — ignore third-party plugins
+/wp-content/plugins/*
+
+# Keep custom plugins if you create any
+!/wp-content/plugins/your-custom-plugin/
+
+# Themes — ignore all themes except the custom theme
+/wp-content/themes/*
+!/wp-content/themes/twentytwentyfour-unilaglaw/
+
+# Editor and OS files
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Database exports and archives
+*.sql
+*.zip
+*.tar
+*.gz

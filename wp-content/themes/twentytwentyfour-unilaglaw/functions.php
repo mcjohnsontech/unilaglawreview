@@ -1,0 +1,71 @@
+<?php
+/**
+ * Unilag Law Review - Child Theme Functions
+ *
+ * Loads parent theme styles and initializes child theme functionality.
+ *
+ * @package unilaglaw
+ * @since 1.0.0
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit; // Exit if accessed directly.
+}
+
+/**
+ * Enqueue parent theme styles.
+ *
+ * This is the proper way to load parent theme CSS in a child theme.
+ * The parent stylesheet must load first, then child stylesheet on top.
+ *
+ * @since 1.0.0
+ */
+function unilaglaw_enqueue_styles() {
+	$parent_style = 'twentytwentyfour-style';
+
+	wp_enqueue_style(
+		$parent_style,
+		get_template_directory_uri() . '/style.css',
+		array(),
+		wp_get_theme( 'twentytwentyfour' )->get( 'Version' )
+	);
+
+	wp_enqueue_style(
+		'unilaglaw-style',
+		get_stylesheet_uri(),
+		array( $parent_style ),
+		wp_get_theme()->get( 'Version' )
+	);
+}
+add_action( 'wp_enqueue_scripts', 'unilaglaw_enqueue_styles' );
+
+/**
+ * Enqueue Google Fonts for the design system.
+ *
+ * @since 1.1.0
+ */
+function unilaglaw_enqueue_fonts() {
+	wp_enqueue_style(
+		'unilaglaw-fonts',
+		'https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,300..700;1,8..60,300..700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap',
+		array(),
+		null
+	);
+}
+add_action( 'wp_enqueue_scripts', 'unilaglaw_enqueue_fonts' );
+
+/**
+ * Load child theme text domain for translations.
+ *
+ * @since 1.0.0
+ */
+function unilaglaw_load_textdomain() {
+	load_child_theme_textdomain(
+		'unilaglaw',
+		get_stylesheet_directory() . '/languages'
+	);
+}
+add_action( 'after_setup_theme', 'unilaglaw_load_textdomain' );
+
+require_once get_stylesheet_directory() . '/inc/template-tags.php';
+require_once get_stylesheet_directory() . '/inc/block-patterns.php';

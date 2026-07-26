@@ -1,0 +1,177 @@
+<?php
+/**
+ * Archive template for the volume custom post type.
+ * Full redesign: pagehead with stats, search, decade-grouped tables.
+ *
+ * @package unilaglaw
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+get_header();
+
+// Gather all volumes ordered newest-first.
+$all_volumes = get_posts( array(
+	'post_type'      => 'volume',
+	'posts_per_page' => -1,
+	'post_status'    => 'publish',
+	'orderby'        => 'date',
+	'order'          => 'DESC',
+) );
+$all_issues   = get_posts( array( 'post_type' => 'issue',   'posts_per_page' => -1, 'post_status' => 'publish' ) );
+$all_articles = get_posts( array( 'post_type' => 'article', 'posts_per_page' => -1, 'post_status' => 'publish' ) );
+
+$volume_count  = count( $all_volumes );
+$article_count = count( $all_articles );
+
+// Group volumes by decade.
+$decades = array();
+foreach ( $all_volumes as $vol ) {
+	$year   = (int) get_the_date( 'Y', $vol );
+	$decade = (int) floor( $year / 10 ) * 10;
+	if ( ! isset( $decades[ $decade ] ) ) {
+		$decades[ $decade ] = array();
+	}
+	$decades[ $decade ][] = $vol;
+}
+krsort( $decades ); // Most recent decade first.
+?>
+
+<!-- =================== PAGEHEAD =================== -->
+<section class="pagehead">
+  <div class="wrap" style="display:grid;grid-template-columns:1.4fr 1fr;gap:56px;align-items:end;">
+    <div>
+      <div class="eyebrow" style="margin-bottom:22px;"><span class="dot"></span><?php esc_html_e( 'Archive · All volumes', 'unilaglaw' ); ?></div>
+      <h1><?php echo wp_kses( __( 'Fifty-eight years.<br><em>Every volume.</em>', 'unilaglaw' ), array( 'br' => array(), 'em' => array() ) ); ?></h1>
+      <p class="lead" style="margin-top:22px;max-width:60ch;"><?php esc_html_e( 'Every article, case note and book review published by the UNILAG Law Review since 1968 — fully searchable, open access from Volume 24 (2018) onwards.', 'unilaglaw' ); ?></p>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--rule);background:var(--paper);">
+      <div style="padding:22px;border-right:1px solid var(--rule);">
+        <div style="font-family:var(--serif);font-size:44px;line-height:1;color:var(--ink);"><?php echo esc_html( $volume_count ?: '32' ); ?></div>
+        <div style="font-family:var(--mono);font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-4);margin-top:8px;"><?php esc_html_e( 'Volumes', 'unilaglaw' ); ?></div>
+      </div>
+      <div style="padding:22px;border-right:1px solid var(--rule);">
+        <div style="font-family:var(--serif);font-size:44px;line-height:1;color:var(--ink);"><?php echo esc_html( $article_count ?: '718' ); ?></div>
+        <div style="font-family:var(--mono);font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-4);margin-top:8px;"><?php esc_html_e( 'Articles', 'unilaglaw' ); ?></div>
+      </div>
+      <div style="padding:22px;">
+        <div style="font-family:var(--serif);font-size:44px;line-height:1;color:var(--ink);"><?php echo esc_html( gmdate( 'Y' ) - 1968 ); ?></div>
+        <div style="font-family:var(--mono);font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-4);margin-top:8px;"><?php esc_html_e( 'Years', 'unilaglaw' ); ?></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =================== SEARCH + FILTERS =================== -->
+<section style="padding:32px 0 0;">
+  <div class="wrap">
+    <div style="display:flex;gap:16px;align-items:center;padding:12px 18px;border:1px solid var(--rule);background:var(--card);">
+      <span style="font-family:var(--mono);font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-4);"><?php esc_html_e( 'SEARCH', 'unilaglaw' ); ?></span>
+      <input style="flex:1;border:0;background:transparent;font-family:var(--serif);font-size:19px;padding:12px 0;outline:none;color:var(--ink);" type="search" placeholder="<?php esc_attr_e( 'Author, title, citation, subject…', 'unilaglaw' ); ?>" name="s" form="archive-search">
+      <form id="archive-search" method="get" action="<?php echo esc_url( home_url( '/' ) ); ?>">
+        <input type="hidden" name="post_type" value="article">
+        <button class="btn" type="submit"><?php esc_html_e( 'Search', 'unilaglaw' ); ?></button>
+      </form>
+    </div>
+
+    <?php
+    $subjects = array(
+      __( 'Constitutional', 'unilaglaw' ),
+      __( 'Human Rights', 'unilaglaw' ),
+      __( 'Commercial', 'unilaglaw' ),
+      __( 'Criminal', 'unilaglaw' ),
+      __( 'Energy', 'unilaglaw' ),
+      __( 'Comparative', 'unilaglaw' ),
+      __( 'Public International', 'unilaglaw' ),
+    );
+    ?>
+    <div class="filterbar">
+      <span style="font-family:var(--mono);font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-4);margin-right:8px;"><?php esc_html_e( 'Subject:', 'unilaglaw' ); ?></span>
+      <button class="chip active" type="button"><?php esc_html_e( 'All', 'unilaglaw' ); ?></button>
+      <?php foreach ( $subjects as $subj ) : ?>
+        <button class="chip" type="button"><?php echo esc_html( $subj ); ?></button>
+      <?php endforeach; ?>
+    </div>
+  </div>
+</section>
+
+<!-- =================== ARCHIVE BY DECADE =================== -->
+<section style="padding:0 0 32px;">
+  <div class="wrap">
+    <?php if ( ! empty( $decades ) ) :
+      foreach ( $decades as $decade => $decade_volumes ) :
+        $decade_label    = $decade . 's';
+        $dec_article_ids = array();
+        foreach ( $decade_volumes as $dv ) {
+          $div = unilaglaw_get_volume_issues( $dv->ID );
+          foreach ( $div as $di ) {
+            $arts = unilaglaw_get_issue_articles( $di->ID );
+            foreach ( $arts as $da ) $dec_article_ids[] = $da->ID;
+          }
+        }
+        $dec_articles = count( array_unique( $dec_article_ids ) );
+    ?>
+      <div class="decade-row">
+        <div class="decade-label">
+          <div class="num"><?php echo esc_html( $decade_label ); ?></div>
+          <div class="lbl"><?php echo $decade >= (int) gmdate( 'Y', strtotime( '-10 years' ) ) ? esc_html__( 'Decade · in progress', 'unilaglaw' ) : esc_html__( 'Decade', 'unilaglaw' ); ?></div>
+          <?php if ( $dec_articles ) : ?>
+            <div class="count"><?php echo esc_html( sprintf( _n( '%d article', '%d articles', $dec_articles, 'unilaglaw' ), $dec_articles ) ); ?></div>
+          <?php endif; ?>
+        </div>
+        <div>
+          <table class="tbl">
+            <thead>
+              <tr>
+                <th><?php esc_html_e( 'Volume', 'unilaglaw' ); ?></th>
+                <th><?php esc_html_e( 'Title / theme', 'unilaglaw' ); ?></th>
+                <th><?php esc_html_e( 'Year', 'unilaglaw' ); ?></th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              <?php foreach ( $decade_volumes as $vol ) :
+                $vol_issues     = unilaglaw_get_volume_issues( $vol->ID );
+                $vol_year       = get_the_date( 'Y', $vol );
+                $vol_title_full = get_the_title( $vol );
+                $vol_excerpt    = has_excerpt( $vol ) ? get_the_excerpt( $vol ) : $vol_title_full;
+                foreach ( $vol_issues as $issue ) :
+                  $issue_year    = get_the_date( 'Y', $issue );
+                  $issue_excerpt = has_excerpt( $issue ) ? get_the_excerpt( $issue ) : get_the_title( $issue );
+              ?>
+                <tr>
+                  <td>
+                    <span class="vol-num">
+                      <?php echo esc_html( 'VOL. ' . $vol_title_full . ' · ISS. ' . get_the_title( $issue ) ); ?>
+                    </span>
+                  </td>
+                  <td><span class="vol-title"><?php echo esc_html( $issue_excerpt ); ?></span></td>
+                  <td style="font-family:var(--mono);font-size:12px;color:var(--ink-3);"><?php echo esc_html( $issue_year ); ?></td>
+                  <td style="text-align:right;"><a class="read-more" href="<?php echo esc_url( get_permalink( $issue ) ); ?>"><?php esc_html_e( 'Read →', 'unilaglaw' ); ?></a></td>
+                </tr>
+              <?php endforeach; // issues
+              endforeach; // volumes ?>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    <?php endforeach;
+
+    else : ?>
+      <!-- No volumes in DB yet — show the informational placeholder from the design. -->
+      <div class="decade-row">
+        <div class="decade-label">
+          <div class="num">1968<br>– <?php echo esc_html( gmdate( 'Y' ) ); ?></div>
+          <div class="lbl"><?php esc_html_e( 'Foundational decades', 'unilaglaw' ); ?></div>
+        </div>
+        <div>
+          <p style="font-family:var(--serif);font-size:19px;color:var(--ink-2);line-height:1.55;margin:0 0 24px;max-width:60ch;"><?php esc_html_e( 'Volumes are available on request from the Faculty of Law library. Digitisation of these volumes is ongoing; add volumes via the WordPress admin to populate this archive.', 'unilaglaw' ); ?></p>
+        </div>
+      </div>
+    <?php endif; ?>
+  </div>
+</section>
+
+<?php get_footer(); ?>
