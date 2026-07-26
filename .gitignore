@@ -31,6 +31,12 @@
 /wp-content/themes/*
 !/wp-content/themes/twentytwentyfour-unilaglaw/
 
+# Keep the test for article, issue, volume and authors
+!/wp-content/themes/twentytwentyfour-unilaglaw/tools/dev-audit-relationship.php
+relationship-audit.txt
+/wp-content/litespeed/qc.curr.ddash
+/wp-content/litespeed/qc.last.ddash
+/wp-content/themes/twentytwentyfour-unilaglaw/tools/
 # Editor and OS files
 .vscode/
 .DS_Store
