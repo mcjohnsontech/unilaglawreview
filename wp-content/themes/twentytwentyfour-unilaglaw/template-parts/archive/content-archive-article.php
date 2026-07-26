@@ -10,11 +10,22 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 $post_id = get_the_ID();
-$volume = unilaglaw_get_acf_post_object( 'volume', $post_id );
-$issue = unilaglaw_get_acf_post_object( 'issue', $post_id );
+$relationships = unilaglaw_get_article_relationships( $post_id );
+$volume = $relationships['volume'];
+$issue = $relationships['issue'];
 $authors = unilaglaw_get_article_authors( $post_id );
 $citation = get_field( 'citation', $post_id );
 $excerpt = get_the_excerpt();
+$missing_relationships = array();
+if ( ! $issue ) {
+	$missing_relationships[] = __( 'Issue', 'unilaglaw' );
+}
+if ( ! $volume ) {
+	$missing_relationships[] = __( 'Volume', 'unilaglaw' );
+}
+if ( ! $relationships['author'] ) {
+	$missing_relationships[] = __( 'Author', 'unilaglaw' );
+}
 ?>
 
 <article id="post-<?php the_ID(); ?>" <?php post_class( 'archive-entry archive-article-entry' ); ?>>
@@ -38,6 +49,17 @@ $excerpt = get_the_excerpt();
 
 			<?php if ( $authors ) : ?>
 				<span class="archive-item-authors"><?php echo wp_kses_post( unilaglaw_get_article_author_list( $authors ) ); ?></span>
+			<?php endif; ?>
+
+			<?php if ( $missing_relationships ) : ?>
+				<span class="archive-item-context">
+					<?php
+					printf(
+						esc_html__( 'Details pending: %s', 'unilaglaw' ),
+						esc_html( implode( ', ', $missing_relationships ) )
+					);
+					?>
+				</span>
 			<?php endif; ?>
 		</p>
 	</header>

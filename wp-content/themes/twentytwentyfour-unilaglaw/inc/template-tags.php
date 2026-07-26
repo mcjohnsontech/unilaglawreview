@@ -39,6 +39,65 @@ function unilaglaw_get_acf_post_object( $field_name, $post_id = null ) {
 }
 
 /**
+ * Return a linked post only when it has the expected post type.
+ *
+ * @param string $field_name         ACF field name.
+ * @param int    $post_id            Source post ID.
+ * @param string $expected_post_type Expected linked post type.
+ * @return WP_Post|null
+ */
+function unilaglaw_get_valid_acf_post_object( $field_name, $post_id, $expected_post_type ) {
+	$post = unilaglaw_get_acf_post_object( $field_name, $post_id );
+
+	if ( ! $post || $expected_post_type !== $post->post_type ) {
+		return null;
+	}
+
+	return $post;
+}
+
+/**
+ * Resolve the canonical relationships for an Article.
+ *
+ * Volume is derived from Article.issue -> Issue.related_volume. The legacy
+ * Article.volume value is used only when no valid Issue-derived Volume exists.
+ * Rendering never writes relationship metadata.
+ *
+ * @param int $article_id Article post ID.
+ * @return array{
+ *     issue: WP_Post|null,
+ *     derived_volume: WP_Post|null,
+ *     direct_volume: WP_Post|null,
+ *     volume: WP_Post|null,
+ *     volume_source: string,
+ *     volume_mismatch: bool,
+ *     author: WP_Post|null
+ * }
+ */
+function unilaglaw_get_article_relationships( $article_id ) {
+	$article_id     = absint( $article_id );
+	$issue          = unilaglaw_get_valid_acf_post_object( 'issue', $article_id, 'issue' );
+	$direct_volume  = unilaglaw_get_valid_acf_post_object( 'volume', $article_id, 'volume' );
+	$author         = unilaglaw_get_valid_acf_post_object( 'authors', $article_id, 'article_author' );
+	$derived_volume = $issue
+		? unilaglaw_get_valid_acf_post_object( 'related_volume', $issue->ID, 'volume' )
+		: null;
+
+	$volume = $derived_volume ?: $direct_volume;
+	$source = $derived_volume ? 'issue' : ( $direct_volume ? 'direct' : 'none' );
+
+	return array(
+		'issue'           => $issue,
+		'derived_volume'  => $derived_volume,
+		'direct_volume'   => $direct_volume,
+		'volume'          => $volume,
+		'volume_source'   => $source,
+		'volume_mismatch' => $derived_volume && $direct_volume && $derived_volume->ID !== $direct_volume->ID,
+		'author'          => $author,
+	);
+}
+
+/**
  * Return an array of author posts for a given article.
  *
  * @param int|null $post_id Post ID.
@@ -298,6 +357,11 @@ function unilaglaw_get_volume_articles( $volume_id ) {
 		return array();
 	}
 
+	$issue_ids = wp_list_pluck( unilaglaw_get_volume_issues( $volume_id ), 'ID' );
+	if ( empty( $issue_ids ) ) {
+		return array();
+	}
+
 	return get_posts(
 		array(
 			'post_type'      => 'article',
@@ -307,9 +371,9 @@ function unilaglaw_get_volume_articles( $volume_id ) {
 			'order'          => 'ASC',
 			'meta_query'     => array(
 				array(
-					'key'     => 'volume',
-					'value'   => intval( $volume_id ),
-					'compare' => '=',
+					'key'     => 'issue',
+					'value'   => array_map( 'intval', $issue_ids ),
+					'compare' => 'IN',
 					'type'    => 'NUMERIC',
 				),
 			),

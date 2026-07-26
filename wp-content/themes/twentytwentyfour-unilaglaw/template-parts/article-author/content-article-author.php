@@ -74,8 +74,9 @@ $article_count   = count( $author_articles );
     <?php if ( $author_articles ) : ?>
       <div class="toc" style="border-top:0;">
         <?php foreach ( $author_articles as $i => $article ) :
-          $a_issue    = unilaglaw_get_acf_post_object( 'issue', $article->ID );
-          $a_volume   = unilaglaw_get_acf_post_object( 'volume', $article->ID );
+          $a_relationships = unilaglaw_get_article_relationships( $article->ID );
+          $a_issue    = $a_relationships['issue'];
+          $a_volume   = $a_relationships['volume'];
           $a_cat      = unilaglaw_get_article_type( $article->ID );
           $a_label    = $a_cat ?: __( 'Article', 'unilaglaw' );
           $a_citation = function_exists( 'get_field' ) ? get_field( 'citation', $article->ID ) : '';

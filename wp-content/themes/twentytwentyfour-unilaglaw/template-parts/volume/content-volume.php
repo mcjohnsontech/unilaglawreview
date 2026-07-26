@@ -2,7 +2,7 @@
 /**
  * Template part for displaying a single volume — v2 design system.
  *
- * Pulls every Issue whose ACF "volume" relationship field points at this
+ * Pulls every Issue whose ACF "related_volume" Post Object points at this
  * Volume, then renders them as a citation-style list alongside the volume's
  * own metadata (issue count, article count, year, description).
  *
@@ -16,7 +16,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 $post_id       = get_the_ID();
 $volume_issues = unilaglaw_get_volume_issues( $post_id );
 $issue_count   = count( $volume_issues );
-$article_count = count( unilaglaw_get_volume_articles( $post_id ) );
+$volume_articles = unilaglaw_get_volume_articles( $post_id );
+$article_count   = count( $volume_articles );
 $volume_year   = get_the_date( 'Y', $post_id );
 $volume_title  = get_the_title();
 $cover         = get_the_post_thumbnail( $post_id, 'large' );

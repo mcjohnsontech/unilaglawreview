@@ -10,9 +10,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-$post_id    = get_the_ID();
-$volume     = unilaglaw_get_acf_post_object( 'volume', $post_id );
-$issue      = unilaglaw_get_acf_post_object( 'issue',  $post_id );
+$post_id       = get_the_ID();
+$relationships = unilaglaw_get_article_relationships( $post_id );
+$volume        = $relationships['volume'];
+$issue         = $relationships['issue'];
 $authors    = unilaglaw_get_article_authors( $post_id );
 $author1    = ! empty( $authors ) ? $authors[0] : null;
 $affil      = ( $author1 && function_exists( 'get_field' ) ) ? get_field( 'institution', $author1->ID ) : '';
@@ -28,6 +29,17 @@ $iss_label  = $issue  ? 'Iss. ' . get_the_title( $issue )  : '';
 $art_cat    = unilaglaw_get_article_type( $post_id );
 $page_count = function_exists( 'get_field' ) ? get_field( 'page_count',     $post_id ) : '';
 $fn_count   = function_exists( 'get_field' ) ? get_field( 'footnote_count', $post_id ) : '';
+$missing_relationships = array();
+
+if ( ! $issue ) {
+	$missing_relationships[] = __( 'Issue', 'unilaglaw' );
+}
+if ( ! $volume ) {
+	$missing_relationships[] = __( 'Volume', 'unilaglaw' );
+}
+if ( ! $author1 ) {
+	$missing_relationships[] = __( 'Author', 'unilaglaw' );
+}
 
 // Breadcrumb parts.
 $crumbs = array();
@@ -104,6 +116,23 @@ if ( $issue ) {
     <?php endif; ?>
 
     <h1><?php the_title(); ?></h1>
+
+    <?php if ( $missing_relationships ) : ?>
+      <div class="article-relationship-notice" role="note">
+        <?php
+        printf(
+          esc_html__( 'Publication details awaiting editorial completion: %s.', 'unilaglaw' ),
+          esc_html( implode( ', ', $missing_relationships ) )
+        );
+        ?>
+      </div>
+    <?php endif; ?>
+
+    <?php if ( $relationships['volume_mismatch'] && current_user_can( 'edit_post', $post_id ) ) : ?>
+      <div class="article-relationship-notice article-relationship-notice--admin" role="status">
+        <?php esc_html_e( 'Editorial notice: the Article volume differs from the Volume linked through its Issue. The Issue-linked Volume is being displayed.', 'unilaglaw' ); ?>
+      </div>
+    <?php endif; ?>
 
     <?php if ( $author1 ) : ?>
       <p class="byline"><?php esc_html_e( 'By', 'unilaglaw' ); ?> <a href="<?php echo esc_url( get_permalink( $author1 ) ); ?>"><?php echo esc_html( get_the_title( $author1 ) ); ?></a></p>
