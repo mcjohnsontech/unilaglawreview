@@ -1,8 +1,6 @@
 <?php
 /**
- * Template Name: Issue Listing
- *
- * A custom page template for listing all issues grouped by volume.
+ * Slug-specific template for the "issues" page.
  *
  * @package unilaglaw
  */

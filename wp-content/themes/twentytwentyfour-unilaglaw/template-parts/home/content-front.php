@@ -42,6 +42,12 @@ $submissions_url  = $submissions_page ? get_permalink( $submissions_page ) : hom
 $about_page  = get_page_by_path( 'about' );
 $about_url   = $about_page ? get_permalink( $about_page ) : home_url( '/about/' );
 $archive_url = get_post_type_archive_link( 'article' ) ?: home_url( '/articles/' );
+$front_page_content = '';
+$front_page_id      = get_queried_object_id();
+
+if ( $front_page_id ) {
+	$front_page_content = trim( (string) get_post_field( 'post_content', $front_page_id ) );
+}
 ?>
 
 <main id="site-content" role="main">
@@ -114,6 +120,14 @@ $archive_url = get_post_type_archive_link( 'article' ) ?: home_url( '/articles/'
     </div>
   </div>
 </section>
+
+<?php if ( $front_page_content ) : ?>
+<section class="ulr-editor-content ulr-editor-content--home" style="padding:64px 0;border-bottom:1px solid var(--rule);">
+  <div class="wrap">
+    <?php echo apply_filters( 'the_content', $front_page_content ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+  </div>
+</section>
+<?php endif; ?>
 
 <!-- =================== JUMP NAV =================== -->
 <nav class="jump" aria-label="<?php esc_attr_e( 'On this page', 'unilaglaw' ); ?>">

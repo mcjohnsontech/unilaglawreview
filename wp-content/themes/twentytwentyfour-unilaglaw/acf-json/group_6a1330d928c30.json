@@ -66,6 +66,29 @@
             "allow_in_bindings": 0
         },
         {
+            "key": "field_6a4f1001d1b80",
+            "label": "Page Count",
+            "name": "page_count",
+            "aria-label": "",
+            "type": "number",
+            "instructions": "Total printed pages for citation and issue metadata.",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "default_value": "",
+            "min": 1,
+            "max": "",
+            "allow_in_bindings": 0,
+            "placeholder": "",
+            "step": 1,
+            "prepend": "",
+            "append": ""
+        },
+        {
             "key": "field_6a13313ad1b7a",
             "label": "Keywords",
             "name": "keywords",
@@ -233,5 +256,5 @@
     "display_title": "",
     "allow_ai_access": false,
     "ai_description": "",
-    "modified": 1785078621
+    "modified": 1785148800
 }

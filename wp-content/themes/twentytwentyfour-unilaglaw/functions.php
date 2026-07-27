@@ -87,3 +87,4 @@ add_action( 'after_setup_theme', 'unilaglaw_load_textdomain' );
 
 require_once get_stylesheet_directory() . '/inc/template-tags.php';
 require_once get_stylesheet_directory() . '/inc/block-patterns.php';
+require_once get_stylesheet_directory() . '/inc/submissions.php';

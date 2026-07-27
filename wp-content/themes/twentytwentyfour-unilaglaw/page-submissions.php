@@ -1,8 +1,5 @@
 <?php
 /**
- * Template Name: Submissions
- * Template Post Type: page
- *
  * Matches slug "submissions" automatically via page-submissions.php.
  *
  * @package unilaglaw
@@ -13,6 +10,15 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 get_header();
+
+$page_excerpt = '';
+$page_content = '';
+
+if ( have_posts() ) {
+	the_post();
+	$page_excerpt = has_excerpt() ? get_the_excerpt() : '';
+	$page_content = trim( (string) get_the_content() );
+}
 ?>
 
 <!-- =================== PAGEHEAD =================== -->
@@ -21,13 +27,11 @@ get_header();
     <div>
       <div class="eyebrow" style="margin-bottom:22px;"><span class="dot"></span><?php esc_html_e( 'Call for papers · Next volume', 'unilaglaw' ); ?></div>
       <h1><?php echo wp_kses( __( 'Submit your<br>manuscript <em>today.</em>', 'unilaglaw' ), array( 'br' => array(), 'em' => array() ) ); ?></h1>
-      <?php if ( have_posts() ) : while ( have_posts() ) : the_post(); ?>
-        <?php if ( has_excerpt() ) : ?>
-          <p class="lead" style="margin-top:22px;max-width:60ch;"><?php echo wp_kses_post( get_the_excerpt() ); ?></p>
-        <?php else : ?>
-          <p class="lead" style="margin-top:22px;max-width:60ch;"><?php esc_html_e( 'We accept articles, case notes and book reviews on a rolling basis. See the guidelines below for word limits, citation style (OSCOLA-NG), and our double-blind review process.', 'unilaglaw' ); ?></p>
-        <?php endif; ?>
-      <?php endwhile; endif; ?>
+      <?php if ( $page_excerpt ) : ?>
+        <p class="lead" style="margin-top:22px;max-width:60ch;"><?php echo wp_kses_post( $page_excerpt ); ?></p>
+      <?php else : ?>
+        <p class="lead" style="margin-top:22px;max-width:60ch;"><?php esc_html_e( 'We accept articles, case notes and book reviews on a rolling basis. See the guidelines below for word limits, citation style (OSCOLA-NG), and our double-blind review process.', 'unilaglaw' ); ?></p>
+      <?php endif; ?>
       <div style="display:flex;gap:14px;margin-top:28px;flex-wrap:wrap;">
         <a class="btn accent" href="#form"><?php esc_html_e( 'Begin submission →', 'unilaglaw' ); ?></a>
         <a class="btn ghost" href="#guidelines"><?php esc_html_e( 'Read guidelines first', 'unilaglaw' ); ?></a>
@@ -57,6 +61,14 @@ get_header();
     </div>
   </div>
 </section>
+
+<?php if ( $page_content ) : ?>
+<section class="ulr-editor-content" style="padding:64px 0;border-bottom:1px solid var(--rule);">
+  <div class="wrap">
+    <?php echo apply_filters( 'the_content', $page_content ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+  </div>
+</section>
+<?php endif; ?>
 
 <!-- =================== PROCESS STEPS =================== -->
 <section id="guidelines" style="padding:80px 0;">
@@ -148,112 +160,7 @@ get_header();
       <?php echo wp_kses( __( 'Tell us about <em style="color:var(--accent);">your paper.</em>', 'unilaglaw' ), array( 'em' => array( 'style' => array() ) ) ); ?>
     </h2>
 
-    <?php
-    // Use a form plugin shortcode if registered, else render the native HTML form.
-    $shortcode_output = '';
-    if ( function_exists( 'do_shortcode' ) ) {
-      $shortcode_output = do_shortcode( '[contact-form-7 id="submission" title="Manuscript Submission"]' );
-      // Strip empty shortcode result.
-      if ( strpos( $shortcode_output, '<form' ) === false ) {
-        $shortcode_output = '';
-      }
-    }
-    if ( $shortcode_output ) :
-      echo $shortcode_output;
-    else : ?>
-    <form method="post" enctype="multipart/form-data" style="display:grid;grid-template-columns:1.4fr 1fr;gap:80px;align-items:start;">
-      <?php wp_nonce_field( 'ulr_submission', 'ulr_nonce' ); ?>
-      <div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:18px;">
-          <div class="form-field">
-            <label for="ulr_department"><?php esc_html_e( 'Department', 'unilaglaw' ); ?></label>
-            <select id="ulr_department" name="department">
-              <option><?php esc_html_e( 'Article', 'unilaglaw' ); ?></option>
-              <option><?php esc_html_e( 'Case Note', 'unilaglaw' ); ?></option>
-              <option><?php esc_html_e( 'Book Review', 'unilaglaw' ); ?></option>
-              <option><?php esc_html_e( 'Legislative Review', 'unilaglaw' ); ?></option>
-              <option><?php esc_html_e( 'Forum (online commentary)', 'unilaglaw' ); ?></option>
-            </select>
-          </div>
-          <div class="form-field">
-            <label for="ulr_subject"><?php esc_html_e( 'Subject area', 'unilaglaw' ); ?></label>
-            <select id="ulr_subject" name="subject">
-              <?php
-              foreach ( array(
-                __( 'Constitutional Law', 'unilaglaw' ),
-                __( 'Human Rights', 'unilaglaw' ),
-                __( 'Commercial & Corporate', 'unilaglaw' ),
-                __( 'Criminal Law', 'unilaglaw' ),
-                __( 'Energy & Natural Resources', 'unilaglaw' ),
-                __( 'Comparative', 'unilaglaw' ),
-                __( 'Public International', 'unilaglaw' ),
-                __( 'Other', 'unilaglaw' ),
-              ) as $subj ) :
-              ?><option><?php echo esc_html( $subj ); ?></option><?php endforeach; ?>
-            </select>
-          </div>
-        </div>
-
-        <div class="form-field">
-          <label for="ulr_title"><?php esc_html_e( 'Manuscript title', 'unilaglaw' ); ?></label>
-          <input type="text" id="ulr_title" name="ms_title" placeholder="<?php esc_attr_e( 'e.g. On the Limits of Legislative Competence…', 'unilaglaw' ); ?>">
-        </div>
-
-        <div class="form-field">
-          <label for="ulr_abstract"><?php esc_html_e( 'Abstract (≤ 250 words)', 'unilaglaw' ); ?></label>
-          <textarea id="ulr_abstract" name="abstract" placeholder="<?php esc_attr_e( 'State your argument in the first sentence.', 'unilaglaw' ); ?>"></textarea>
-        </div>
-
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:18px;">
-          <div class="form-field">
-            <label for="ulr_wordcount"><?php esc_html_e( 'Word count', 'unilaglaw' ); ?></label>
-            <input type="number" id="ulr_wordcount" name="word_count" placeholder="14200">
-          </div>
-          <div class="form-field">
-            <label for="ulr_footnotes"><?php esc_html_e( 'Number of footnotes', 'unilaglaw' ); ?></label>
-            <input type="number" id="ulr_footnotes" name="footnote_count" placeholder="186">
-          </div>
-        </div>
-
-        <div class="form-field">
-          <label for="ulr_author"><?php esc_html_e( 'Corresponding author · full name', 'unilaglaw' ); ?></label>
-          <input type="text" id="ulr_author" name="author_name" placeholder="<?php esc_attr_e( 'Title, given names, family name', 'unilaglaw' ); ?>">
-        </div>
-        <div class="form-field">
-          <label for="ulr_affil"><?php esc_html_e( 'Affiliation', 'unilaglaw' ); ?></label>
-          <input type="text" id="ulr_affil" name="affiliation" placeholder="<?php esc_attr_e( 'Institution, rank, department', 'unilaglaw' ); ?>">
-        </div>
-        <div class="form-field">
-          <label for="ulr_email"><?php esc_html_e( 'Email', 'unilaglaw' ); ?></label>
-          <input type="email" id="ulr_email" name="email" placeholder="you@example.com">
-        </div>
-
-        <div class="form-field">
-          <label for="ulr_file"><?php esc_html_e( 'Manuscript (anonymised, .docx)', 'unilaglaw' ); ?></label>
-          <input type="file" id="ulr_file" name="manuscript" accept=".docx,.doc,.pdf">
-        </div>
-
-        <div style="margin-top:12px;display:flex;gap:16px;align-items:center;">
-          <button class="btn accent" type="submit"><?php esc_html_e( 'Submit manuscript →', 'unilaglaw' ); ?></button>
-        </div>
-      </div>
-
-      <aside>
-        <div style="border-left:2px solid var(--accent);padding:4px 0 4px 24px;">
-          <div style="font-family:var(--mono);font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--accent);margin-bottom:12px;"><?php esc_html_e( 'If accepted', 'unilaglaw' ); ?></div>
-          <p style="font-family:var(--serif);font-size:18px;line-height:1.55;color:var(--ink);margin:0 0 14px;"><?php esc_html_e( 'You retain copyright in your work. The Review is granted a non-exclusive licence to publish in print and online, and to include the article in indexing services. We publish under a CC BY-NC 4.0 licence from Volume 24 onwards.', 'unilaglaw' ); ?></p>
-        </div>
-        <div style="margin-top:32px;border:1px solid var(--rule);padding:24px;background:var(--paper-2);">
-          <div style="font-family:var(--mono);font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-4);margin-bottom:14px;"><?php esc_html_e( 'Questions?', 'unilaglaw' ); ?></div>
-          <p style="font-family:var(--serif);font-size:17px;line-height:1.55;color:var(--ink);margin:0;">
-            <?php esc_html_e( 'Email the editors at', 'unilaglaw' ); ?>
-            <a href="mailto:lawreview@unilag.edu.ng" style="border-bottom:1px solid var(--accent);color:inherit;text-decoration:none;">lawreview@unilag.edu.ng</a>.
-            <?php esc_html_e( 'We answer all queries within five working days.', 'unilaglaw' ); ?>
-          </p>
-        </div>
-      </aside>
-    </form>
-    <?php endif; ?>
+    <?php unilaglaw_render_submission_form(); ?>
   </div>
 </section>
 

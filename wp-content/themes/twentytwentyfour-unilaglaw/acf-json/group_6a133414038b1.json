@@ -72,6 +72,27 @@
             "bidirectional": 0,
             "ui": 1,
             "bidirectional_target": []
+        },
+        {
+            "key": "field_6a4f1002c5267",
+            "label": "Full Issue PDF",
+            "name": "pdf_file",
+            "aria-label": "",
+            "type": "file",
+            "instructions": "Upload the complete Issue as a PDF.",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "return_format": "id",
+            "library": "all",
+            "min_size": "",
+            "max_size": "",
+            "mime_types": "pdf",
+            "allow_in_bindings": 0
         }
     ],
     "location": [
@@ -95,5 +116,5 @@
     "display_title": "",
     "allow_ai_access": false,
     "ai_description": "",
-    "modified": 1785078779
+    "modified": 1785148800
 }

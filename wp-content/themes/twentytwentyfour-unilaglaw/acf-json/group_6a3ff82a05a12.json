@@ -226,13 +226,6 @@
                 "operator": "==",
                 "value": "paper_submissions"
             }
-        ],
-        [
-            {
-                "param": "post_type",
-                "operator": "==",
-                "value": "article"
-            }
         ]
     ],
     "menu_order": 0,
@@ -247,5 +240,5 @@
     "display_title": "",
     "allow_ai_access": false,
     "ai_description": "",
-    "modified": 1785078755
+    "modified": 1785148800
 }

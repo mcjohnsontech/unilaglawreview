@@ -1,8 +1,5 @@
 <?php
 /**
- * Template Name: About
- * Template Post Type: page
- *
  * Matches slug "about" automatically via page-about.php.
  *
  * @package unilaglaw
@@ -13,6 +10,15 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 get_header();
+
+$page_excerpt = '';
+$page_content = '';
+
+if ( have_posts() ) {
+	the_post();
+	$page_excerpt = has_excerpt() ? get_the_excerpt() : '';
+	$page_content = trim( (string) get_the_content() );
+}
 
 // Query editor CPT for the editorial board section.
 $senior_editors = get_posts( array(
@@ -65,17 +71,23 @@ $advisory_board = array(
     <div>
       <div class="eyebrow" style="margin-bottom:22px;"><span class="dot"></span><?php esc_html_e( 'About · Editorial Board · History', 'unilaglaw' ); ?></div>
       <h1><?php echo wp_kses( __( 'A scholarly project,<br><em>fifty-eight years</em> old.', 'unilaglaw' ), array( 'br' => array(), 'em' => array() ) ); ?></h1>
-      <?php if ( have_posts() ) : while ( have_posts() ) : the_post(); ?>
-        <?php if ( has_excerpt() ) : ?>
-          <p class="lead" style="margin-top:22px;max-width:62ch;"><?php echo wp_kses_post( get_the_excerpt() ); ?></p>
-        <?php else : ?>
-          <p class="lead" style="margin-top:22px;max-width:62ch;"><?php esc_html_e( 'The UNILAG Law Review was founded in 1968 by the Faculty of Law of the then-young University of Lagos. It has been published continuously since, with brief interruptions in 1984 and 1995, and remains the Faculty\'s principal scholarly publication.', 'unilaglaw' ); ?></p>
-        <?php endif; ?>
-      <?php endwhile; endif; ?>
+      <?php if ( $page_excerpt ) : ?>
+        <p class="lead" style="margin-top:22px;max-width:62ch;"><?php echo wp_kses_post( $page_excerpt ); ?></p>
+      <?php else : ?>
+        <p class="lead" style="margin-top:22px;max-width:62ch;"><?php esc_html_e( 'The UNILAG Law Review was founded in 1968 by the Faculty of Law of the then-young University of Lagos. It has been published continuously since, with brief interruptions in 1984 and 1995, and remains the Faculty\'s principal scholarly publication.', 'unilaglaw' ); ?></p>
+      <?php endif; ?>
     </div>
     <div class="imgslot" data-label="<?php esc_attr_e( 'Faculty of Law · UNILAG', 'unilaglaw' ); ?>" style="aspect-ratio:4/3;"></div>
   </div>
 </section>
+
+<?php if ( $page_content ) : ?>
+<section class="ulr-editor-content" style="padding:64px 0;border-bottom:1px solid var(--rule);">
+  <div class="wrap">
+    <?php echo apply_filters( 'the_content', $page_content ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+  </div>
+</section>
+<?php endif; ?>
 
 <!-- =================== HISTORY TIMELINE =================== -->
 <section style="padding:96px 0;border-bottom:1px solid var(--rule);">

@@ -46,6 +46,7 @@ Location: `post_type == article`
 | `abstract` | Textarea | String | Plain editorial abstract |
 | `citation` | Textarea | String | Citation text |
 | `pdf_file` | File | URL, single | Currently not restricted to PDF in Local JSON |
+| `page_count` | Number | Scalar | Total printed pages for citation metadata |
 | `keywords` | Text | String | Stored as one text value |
 | `publication_year` | Number | Scalar | Article publication year |
 | `doi` | Text | String | DOI text |
@@ -62,10 +63,10 @@ Location: `post_type == issue`
 | `issue_number` | Number | Scalar | Structured issue number |
 | `month_published` | Text | String | Publication month text |
 | `related_volume` | Post Object | Object, single | Canonical parent; targets `volume` |
+| `pdf_file` | File | Attachment ID, single | PDF-only full-Issue download |
 
-There is currently no Issue `pdf_file` field in ACF Local JSON. The approved
-editorial direction is to support a full-Issue PDF, but that field must be added
-deliberately in the schema-gap phase.
+Issue `pdf_file` supports complete-Issue downloads separately from individual
+Article PDFs.
 
 ### Volume Details
 
@@ -97,10 +98,8 @@ validate and escape them.
 ### Submitted Paper Details
 
 The `paper_submissions` fields include submitter identity, paper information, file
-URL, and submission type. The Local JSON location rules currently attach this
-group to both `paper_submissions` and `article`. That Article location is a
-confirmed schema gap and must be reviewed before it is removed; Phase 1 does not
-change it.
+URL, and submission type. The Local JSON location is limited to
+`paper_submissions`; these fields no longer leak into Article edit screens.
 
 ## Raw metadata representation
 
@@ -127,13 +126,13 @@ remaining compatible with legitimate existing records.
 
 ## Confirmed schema gaps and deprecated template assumptions
 
-The following fields are consumed or referenced by current templates but are
-absent from the relevant ACF group:
+The following decisions close previously identified schema gaps and deprecated
+template assumptions:
 
 | Field | Current decision |
 | --- | --- |
-| Issue `pdf_file` | Add deliberately as a PDF-only File field in a later phase |
-| Article `page_count` | Add as useful citation metadata in a later phase |
+| Issue `pdf_file` | Added as a PDF-only attachment-ID field |
+| Article `page_count` | Added as useful citation metadata |
 | Article `article_type` | Remove the absent ACF fallback; use the existing taxonomy |
 | Article `footnote_count` | Remove decorative UI and dead code |
 
