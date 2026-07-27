@@ -47,28 +47,23 @@ if ( $_ulr_current_issue ) {
     <div>
       <h4><?php esc_html_e( 'The Review', 'unilaglaw' ); ?></h4>
       <ul>
-        <li><a href="<?php echo esc_url( $_ulr_ci_url ?: '#' ); ?>"><?php esc_html_e( 'Current issue', 'unilaglaw' ); ?></a></li>
+        <?php if ( $_ulr_ci_url ) : ?><li><a href="<?php echo esc_url( $_ulr_ci_url ); ?>"><?php esc_html_e( 'Current issue', 'unilaglaw' ); ?></a></li><?php endif; ?>
         <li><a href="<?php echo esc_url( $_ulr_archive_url ); ?>"><?php esc_html_e( 'Archive', 'unilaglaw' ); ?></a></li>
-        <li><a href="#"><?php esc_html_e( 'The Forum', 'unilaglaw' ); ?></a></li>
-        <li><a href="#"><?php esc_html_e( 'Symposia', 'unilaglaw' ); ?></a></li>
+        <li><a href="<?php echo esc_url( home_url( '/#forum' ) ); ?>"><?php esc_html_e( 'The Forum', 'unilaglaw' ); ?></a></li>
       </ul>
     </div>
     <div>
       <h4><?php esc_html_e( 'Contribute', 'unilaglaw' ); ?></h4>
       <ul>
-        <li><a href="<?php echo esc_url( $_ulr_submissions_url ); ?>"><?php esc_html_e( 'Submission guidelines', 'unilaglaw' ); ?></a></li>
-        <li><a href="<?php echo esc_url( $_ulr_submissions_url ); ?>"><?php esc_html_e( 'Style sheet (OSCOLA-NG)', 'unilaglaw' ); ?></a></li>
-        <li><a href="#"><?php esc_html_e( 'Peer review process', 'unilaglaw' ); ?></a></li>
-        <li><a href="#"><?php esc_html_e( 'Ethics &amp; integrity', 'unilaglaw' ); ?></a></li>
+        <li><a href="<?php echo esc_url( $_ulr_submissions_url . '#guidelines' ); ?>"><?php esc_html_e( 'Submission guidelines', 'unilaglaw' ); ?></a></li>
+        <li><a href="<?php echo esc_url( $_ulr_submissions_url . '#guidelines' ); ?>"><?php esc_html_e( 'Style sheet (OSCOLA-NG)', 'unilaglaw' ); ?></a></li>
+        <li><a href="<?php echo esc_url( $_ulr_submissions_url . '#process' ); ?>"><?php esc_html_e( 'Peer review process', 'unilaglaw' ); ?></a></li>
       </ul>
     </div>
     <div>
       <h4><?php esc_html_e( 'About', 'unilaglaw' ); ?></h4>
       <ul>
-        <li><a href="<?php echo esc_url( $_ulr_about_url ); ?>"><?php esc_html_e( 'Editorial board', 'unilaglaw' ); ?></a></li>
-        <li><a href="<?php echo esc_url( $_ulr_about_url ); ?>"><?php esc_html_e( 'Past Editors-in-Chief', 'unilaglaw' ); ?></a></li>
-        <li><a href="#"><?php esc_html_e( 'Faculty of Law', 'unilaglaw' ); ?></a></li>
-        <li><a href="#"><?php esc_html_e( 'Contact', 'unilaglaw' ); ?></a></li>
+        <li><a href="<?php echo esc_url( $_ulr_about_url . '#editorial-board' ); ?>"><?php esc_html_e( 'Editorial board', 'unilaglaw' ); ?></a></li>
       </ul>
     </div>
   </div>

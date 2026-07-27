@@ -58,7 +58,7 @@ $eyebrow_text = implode( ' · ', $eyebrow_parts );
           <a class="btn accent" href="<?php echo esc_url( get_permalink( $lead_article ) ); ?>"><?php esc_html_e( 'Start reading →', 'unilaglaw' ); ?></a>
         <?php endif; ?>
         <?php if ( $pdf_url ) : ?>
-          <a class="btn ghost" href="<?php echo esc_url( $pdf_url ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'Download issue (PDF)', 'unilaglaw' ); ?></a>
+          <a class="btn ghost" href="<?php echo esc_url( $pdf_url ); ?>"><?php esc_html_e( 'Download issue (PDF)', 'unilaglaw' ); ?></a>
         <?php endif; ?>
       </div>
     </div>

@@ -55,6 +55,20 @@ function unilaglaw_enqueue_fonts() {
 add_action( 'wp_enqueue_scripts', 'unilaglaw_enqueue_fonts' );
 
 /**
+ * Load responsive navigation behavior.
+ */
+function unilaglaw_enqueue_navigation() {
+	wp_enqueue_script(
+		'unilaglaw-navigation',
+		get_stylesheet_directory_uri() . '/assets/js/navigation.js',
+		array(),
+		wp_get_theme()->get( 'Version' ),
+		true
+	);
+}
+add_action( 'wp_enqueue_scripts', 'unilaglaw_enqueue_navigation' );
+
+/**
  * Load Article actions only on Article pages.
  */
 function unilaglaw_enqueue_article_actions() {

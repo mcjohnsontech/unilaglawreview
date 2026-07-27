@@ -124,7 +124,7 @@ if ( have_posts() ) {
 </section>
 
 <!-- =================== PREFLIGHT CHECKLIST =================== -->
-<section style="padding:80px 0;background:var(--paper-2);">
+<section id="process" style="padding:80px 0;background:var(--paper-2);">
   <div class="wrap" style="display:grid;grid-template-columns:1fr 1.6fr;gap:80px;">
     <div>
       <div class="section-label" style="margin-bottom:22px;"><span class="num">02</span><span><?php esc_html_e( 'Before you submit', 'unilaglaw' ); ?></span></div>

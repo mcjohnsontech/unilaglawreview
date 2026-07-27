@@ -133,7 +133,7 @@ $advisory_board = array(
 </section>
 
 <!-- =================== EDITORIAL BOARD =================== -->
-<section style="padding:96px 0 32px;">
+<section id="editorial-board" style="padding:96px 0 32px;">
   <div class="wrap">
     <div class="section-label" style="margin-bottom:28px;"><span class="num">03</span><span><?php printf( esc_html__( 'Editorial Board · %s', 'unilaglaw' ), esc_html( $volume_label ) ); ?></span></div>
     <h2 class="h-serif" style="font-size:clamp(36px,5vw,64px);margin:0 0 48px;max-width:24ch;">

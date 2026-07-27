@@ -160,14 +160,14 @@ if ( $issue ) {
       <h5><?php esc_html_e( 'Article tools', 'unilaglaw' ); ?></h5>
       <ul>
         <?php if ( $pdf_url ) : ?>
-          <li><a href="<?php echo esc_url( $pdf_url ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'Download PDF →', 'unilaglaw' ); ?></a></li>
+          <li><a href="<?php echo esc_url( $pdf_url ); ?>"><?php esc_html_e( 'Download PDF →', 'unilaglaw' ); ?></a></li>
         <?php endif; ?>
         <?php if ( $citation ) : ?>
           <li><button type="button" class="article-tool-button" data-copy-citation="<?php echo esc_attr( $citation ); ?>" data-success-message="<?php esc_attr_e( 'Citation copied.', 'unilaglaw' ); ?>" data-error-message="<?php esc_attr_e( 'Citation could not be copied. Please select and copy it manually.', 'unilaglaw' ); ?>"><?php esc_html_e( 'Copy citation →', 'unilaglaw' ); ?></button></li>
         <?php endif; ?>
         <li><button type="button" class="article-tool-button" data-print-article><?php esc_html_e( 'Print article →', 'unilaglaw' ); ?></button></li>
       </ul>
-      <p class="screen-reader-text" aria-live="polite" data-article-action-status></p>
+      <p class="screen-reader-text" role="status" aria-live="polite" aria-atomic="true" data-article-action-status></p>
     </div>
     <?php if ( $author1 ) : ?>
     <div class="side-block">

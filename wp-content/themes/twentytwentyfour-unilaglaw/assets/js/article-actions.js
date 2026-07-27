@@ -5,7 +5,10 @@
 
 	function announce( message ) {
 		if ( status ) {
-			status.textContent = message;
+			status.textContent = '';
+			window.requestAnimationFrame( function () {
+				status.textContent = message;
+			} );
 		}
 	}
 

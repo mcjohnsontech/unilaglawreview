@@ -276,6 +276,7 @@ $forum_posts = get_posts( array(
 	'orderby'        => 'date',
 	'order'          => 'DESC',
 ) );
+$forum_archive_url = get_post_type_archive_link( 'forum_post' );
 $forum_placeholders = array(
 	array( '01', 'Nov 14', __( 'What the Tax Reform Acts actually changed.', 'unilaglaw' ), __( 'A clause-by-clause read of the four 2025 fiscal statutes — what is genuinely new, what is repackaged, and what the courts will have to untangle.', 'unilaglaw' ) ),
 	array( '02', 'Nov 07', __( 'A judgment in search of a doctrine.', 'unilaglaw' ), __( "The Court of Appeal's recent decision on social media regulation leaves the proportionality test gestured at but undeveloped.", 'unilaglaw' ) ),
@@ -310,14 +311,16 @@ $forum_placeholders = array(
             <div class="card-num"><?php echo esc_html( $num . ' · ' . $date ); ?></div>
             <h3 class="card-title"><?php echo esc_html( $title ); ?></h3>
             <p class="card-body"><?php echo esc_html( $body ); ?></p>
-            <a class="card-more" href="#"><?php esc_html_e( 'Read essay →', 'unilaglaw' ); ?></a>
+            <span class="card-more card-more--unavailable"><?php esc_html_e( 'Coming soon', 'unilaglaw' ); ?></span>
           </div>
         <?php endforeach;
       endif; ?>
     </div>
-    <div style="margin-top:32px;text-align:center;">
-      <a class="btn ghost" href="#"><?php esc_html_e( 'All Forum essays →', 'unilaglaw' ); ?></a>
-    </div>
+    <?php if ( ! empty( $forum_posts ) && $forum_archive_url ) : ?>
+      <div style="margin-top:32px;text-align:center;">
+        <a class="btn ghost" href="<?php echo esc_url( $forum_archive_url ); ?>"><?php esc_html_e( 'All Forum essays →', 'unilaglaw' ); ?></a>
+      </div>
+    <?php endif; ?>
   </div>
 </section>
 

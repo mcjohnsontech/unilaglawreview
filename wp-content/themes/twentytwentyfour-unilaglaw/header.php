@@ -45,14 +45,18 @@ $_ulr_is_submit  = ( $_ulr_submissions_page && is_page( $_ulr_submissions_page->
         <span class="brand-sub"><?php esc_html_e( 'Est. 1968 · Faculty of Law, University of Lagos', 'unilaglaw' ); ?></span>
       </span>
     </a>
-    <nav class="mast-nav" aria-label="<?php esc_attr_e( 'Main navigation', 'unilaglaw' ); ?>">
-      <a href="<?php echo esc_url( home_url( '/' ) ); ?>"<?php echo $_ulr_is_home ? ' class="is-active"' : ''; ?>><?php esc_html_e( 'Home', 'unilaglaw' ); ?></a>
+    <button class="mast-menu-toggle" type="button" aria-expanded="false" aria-controls="mast-navigation">
+      <span class="mast-menu-toggle__label"><?php esc_html_e( 'Menu', 'unilaglaw' ); ?></span>
+      <span class="mast-menu-toggle__icon" aria-hidden="true"></span>
+    </button>
+    <nav id="mast-navigation" class="mast-nav" aria-label="<?php esc_attr_e( 'Main navigation', 'unilaglaw' ); ?>">
+      <a href="<?php echo esc_url( home_url( '/' ) ); ?>"<?php echo $_ulr_is_home ? ' class="is-active" aria-current="page"' : ''; ?>><?php esc_html_e( 'Home', 'unilaglaw' ); ?></a>
       <?php if ( $_ulr_current_issue_url ) : ?>
-        <a href="<?php echo esc_url( $_ulr_current_issue_url ); ?>"<?php echo $_ulr_is_issue ? ' class="is-active"' : ''; ?>><?php esc_html_e( 'Current Issue', 'unilaglaw' ); ?></a>
+        <a href="<?php echo esc_url( $_ulr_current_issue_url ); ?>"<?php echo $_ulr_is_issue ? ' class="is-active" aria-current="page"' : ''; ?>><?php esc_html_e( 'Current Issue', 'unilaglaw' ); ?></a>
       <?php endif; ?>
-      <a href="<?php echo esc_url( $_ulr_archive_url ); ?>"<?php echo $_ulr_is_archive ? ' class="is-active"' : ''; ?>><?php esc_html_e( 'Archive', 'unilaglaw' ); ?></a>
-      <a href="<?php echo esc_url( $_ulr_about_url ); ?>"<?php echo $_ulr_is_about ? ' class="is-active"' : ''; ?>><?php esc_html_e( 'About', 'unilaglaw' ); ?></a>
-      <a href="<?php echo esc_url( $_ulr_submissions_url ); ?>"<?php echo $_ulr_is_submit ? ' class="is-active"' : ''; ?>><?php esc_html_e( 'Submissions', 'unilaglaw' ); ?></a>
+      <a href="<?php echo esc_url( $_ulr_archive_url ); ?>"<?php echo $_ulr_is_archive ? ' class="is-active" aria-current="page"' : ''; ?>><?php esc_html_e( 'Archive', 'unilaglaw' ); ?></a>
+      <a href="<?php echo esc_url( $_ulr_about_url ); ?>"<?php echo $_ulr_is_about ? ' class="is-active" aria-current="page"' : ''; ?>><?php esc_html_e( 'About', 'unilaglaw' ); ?></a>
+      <a href="<?php echo esc_url( $_ulr_submissions_url ); ?>"<?php echo $_ulr_is_submit ? ' class="is-active" aria-current="page"' : ''; ?>><?php esc_html_e( 'Submissions', 'unilaglaw' ); ?></a>
       <a class="nav-cta" href="<?php echo esc_url( $_ulr_submissions_url ); ?>"><?php esc_html_e( 'Submit a paper →', 'unilaglaw' ); ?></a>
     </nav>
   </div>
