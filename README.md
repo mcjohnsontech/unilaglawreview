@@ -35,7 +35,8 @@ With PHP CLI, Node.js, and Python 3 installed:
 bash scripts/quality-check.sh
 ```
 
-GitHub Actions runs the same check on pull requests and pushes to `main`.
+GitHub Actions runs the same check with PHP 7.4, 8.1, and 8.2 on pull requests
+and branch pushes.
 
 After publishing release `1.9.0` to EasyWP:
 
@@ -47,3 +48,8 @@ See [quality and deployment](docs/quality-and-deployment.md) for the complete
 deployment and runtime acceptance checklist. The
 [final stabilization report](docs/final-stabilization-report.md) records the
 release status, residual risks, and owner actions.
+
+Routine dashboard tasks are documented in the
+[journal administrator guide](docs/journal-administrator-guide.md). Runtime
+verification before release is covered by the
+[manual editorial test checklist](docs/manual-editorial-test-checklist.md).
