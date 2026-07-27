@@ -27,6 +27,31 @@ function unilaglaw_get_forminator_form_id() {
 }
 
 /**
+ * Determine whether the configured Forminator form can be resolved.
+ *
+ * @param int $form_id Forminator form ID.
+ * @return bool
+ */
+function unilaglaw_is_forminator_form_available( $form_id ) {
+	$form_id = absint( $form_id );
+	if ( ! $form_id || ! shortcode_exists( 'forminator_form' ) ) {
+		return false;
+	}
+
+	if ( class_exists( 'Forminator_API' ) && is_callable( array( 'Forminator_API', 'get_form' ) ) ) {
+		try {
+			$form = Forminator_API::get_form( $form_id );
+			return ! is_wp_error( $form ) && ! empty( $form );
+		} catch ( Throwable $error ) {
+			return false;
+		}
+	}
+
+	$form = get_post( $form_id );
+	return $form && 'forminator_forms' === $form->post_type && 'trash' !== $form->post_status;
+}
+
+/**
  * Render the configured Forminator form or an honest availability message.
  *
  * @return void

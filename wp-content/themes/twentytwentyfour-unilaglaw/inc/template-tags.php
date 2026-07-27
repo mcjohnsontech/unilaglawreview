@@ -507,6 +507,16 @@ function unilaglaw_get_pdf_allowed_hosts() {
 		$hosts[] = strtolower( $site_host );
 	}
 
+	$settings_hosts = (array) unilaglaw_get_setting( 'pdf_allowed_hosts', array() );
+	$r2_host        = (string) unilaglaw_get_setting( 'r2_public_host', '' );
+	foreach ( array_merge( $settings_hosts, array( $r2_host ) ) as $value ) {
+		$host = unilaglaw_sanitize_public_host( $value );
+		if ( $host ) {
+			$hosts[] = $host;
+		}
+	}
+
+	// Constants remain compatibility inputs for existing deployments.
 	foreach ( array( 'UNILAGLAW_R2_PUBLIC_HOST', 'UNILAGLAW_PDF_ALLOWED_HOSTS' ) as $constant ) {
 		if ( ! defined( $constant ) ) {
 			continue;

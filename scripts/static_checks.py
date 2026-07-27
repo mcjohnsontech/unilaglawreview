@@ -199,6 +199,38 @@ def check_author_email_privacy() -> None:
         fail("Author privacy regression: template reads private email directly")
 
 
+def check_journal_health() -> None:
+    health = read(THEME / "inc/journal-health.php")
+    functions_php = read(THEME / "functions.php")
+    submissions = read(THEME / "inc/submissions.php")
+    template_tags = read(THEME / "inc/template-tags.php")
+
+    if "require_once get_stylesheet_directory() . '/inc/journal-health.php'" not in functions_php:
+        fail("Journal Health contract missing: diagnostics module include")
+
+    for needle, label in {
+        "site_status_tests": "Site Health registration",
+        "unilaglaw_site_health_configuration_test": "configuration test",
+        "unilaglaw_site_health_records_test": "record integrity test",
+        "'posts_per_page'         => 100": "bounded record scan",
+        "get_edit_post_link": "actionable record links",
+        "get_current_screen": "contextual edit-screen scoping",
+        "post_type_supports( 'article', 'page-attributes' )": "Article order support check",
+        "add_post_type_support( 'article', 'page-attributes' )": "safe Article order support",
+    }.items():
+        if needle not in health:
+            fail(f"Journal Health contract missing: {label}")
+
+    if "'posts_per_page'         => -1" in health:
+        fail("Journal Health regression: unbounded record scan")
+    if "update_post_meta(" in health or "update_option(" in health:
+        fail("Journal Health regression: diagnostics repair data automatically")
+    if "unilaglaw_is_forminator_form_available" not in submissions:
+        fail("Journal Health contract missing: Forminator form validation")
+    if "unilaglaw_get_setting( 'pdf_allowed_hosts'" not in template_tags:
+        fail("PDF settings regression: dashboard host allowlist is ignored")
+
+
 def main() -> int:
     read(ROOT / "README.md")
     check_json()
@@ -207,6 +239,7 @@ def main() -> int:
     check_php_regressions()
     check_acf_pdf_fields()
     check_author_email_privacy()
+    check_journal_health()
 
     if ERRORS:
         print("Static checks failed:", file=sys.stderr)

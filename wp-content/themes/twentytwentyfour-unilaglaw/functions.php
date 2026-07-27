@@ -144,6 +144,7 @@ require_once get_stylesheet_directory() . '/inc/settings.php';
 require_once get_stylesheet_directory() . '/inc/template-tags.php';
 require_once get_stylesheet_directory() . '/inc/authors.php';
 require_once get_stylesheet_directory() . '/inc/editorial-controls.php';
+require_once get_stylesheet_directory() . '/inc/journal-health.php';
 require_once get_stylesheet_directory() . '/inc/block-patterns.php';
 require_once get_stylesheet_directory() . '/inc/submissions.php';
 

@@ -559,7 +559,7 @@ function unilaglaw_render_settings_status_summary() {
 	$issue_id = absint( unilaglaw_get_setting( 'current_issue_id', 0 ) );
 	$issue    = $issue_id ? get_post( $issue_id ) : null;
 	$form_id  = absint( unilaglaw_get_setting( 'submission_form_id', 91 ) );
-	$form_available = $form_id > 0 && shortcode_exists( 'forminator_form' );
+	$form_available = unilaglaw_is_forminator_form_available( $form_id );
 	$hosts = unilaglaw_get_setting( 'pdf_allowed_hosts', array() );
 	$r2_host = unilaglaw_get_setting( 'r2_public_host', '' );
 

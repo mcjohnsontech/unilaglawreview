@@ -64,7 +64,8 @@ Complete these read-only/manual checks after deployment:
 7. Download one R2-offloaded PDF and confirm its MIME type and filename.
 8. Submit the Forminator form selected in Journal Settings, then remove the test record.
 9. Confirm administrators see configuration warnings that visitors do not.
-10. Purge EasyWP/CDN caches and repeat the public release verification.
+10. Open **Tools → Site Health → Status** and review both Journal tests.
+11. Purge EasyWP/CDN caches and repeat the public release verification.
 
 Do not place EasyWP, WordPress, R2, or SFTP credentials in this repository or in
 workflow inputs.
