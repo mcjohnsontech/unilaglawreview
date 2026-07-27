@@ -16,8 +16,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 $post_id       = get_the_ID();
 $volume_issues = unilaglaw_get_volume_issues( $post_id );
 $issue_count   = count( $volume_issues );
-$volume_articles = unilaglaw_get_volume_articles( $post_id );
-$article_count   = count( $volume_articles );
+$issue_article_counts = unilaglaw_get_article_counts_by_issue( wp_list_pluck( $volume_issues, 'ID' ) );
+$article_count   = array_sum( $issue_article_counts );
 $volume_year   = get_the_date( 'Y', $post_id );
 $volume_title  = get_the_title();
 $volume_label  = unilaglaw_format_journal_label( $volume_title, 'volume' );
@@ -79,8 +79,7 @@ $cover         = get_the_post_thumbnail( $post_id, 'large' );
     <?php if ( $volume_issues ) : ?>
       <div class="toc" style="border-top:0;">
         <?php foreach ( $volume_issues as $i => $issue ) :
-          $issue_articles = unilaglaw_get_issue_articles( $issue->ID );
-          $issue_arts_n   = count( $issue_articles );
+          $issue_arts_n   = $issue_article_counts[ $issue->ID ] ?? 0;
           $issue_excerpt  = has_excerpt( $issue ) ? get_the_excerpt( $issue ) : '';
         ?>
           <a class="toc-row" href="<?php echo esc_url( get_permalink( $issue ) ); ?>">

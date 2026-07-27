@@ -12,6 +12,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 get_header();
 
 $volumes_url = get_post_type_archive_link( 'volume' ) ?: home_url( '/volumes/' );
+$issue_ids   = wp_list_pluck( $GLOBALS['wp_query']->posts, 'ID' );
+$article_counts = unilaglaw_get_article_counts_by_issue( $issue_ids );
+unilaglaw_prime_related_post_caches( $issue_ids, array( 'related_volume' ) );
 ?>
 
 <section class="pagehead">
@@ -35,8 +38,7 @@ $volumes_url = get_post_type_archive_link( 'volume' ) ?: home_url( '/volumes/' )
       <div style="display:grid;gap:1.5rem;">
         <?php while ( have_posts() ) : the_post();
           $vol     = unilaglaw_get_acf_post_object( 'related_volume', get_the_ID() );
-          $arts    = unilaglaw_get_issue_articles( get_the_ID() );
-          $art_cnt = count( $arts );
+          $art_cnt = $article_counts[ get_the_ID() ] ?? 0;
         ?>
           <a href="<?php the_permalink(); ?>" style="display:grid;grid-template-columns:1fr auto;gap:32px;align-items:center;padding:24px 28px;background:var(--card);border:1px solid var(--rule);text-decoration:none;color:inherit;">
             <div>

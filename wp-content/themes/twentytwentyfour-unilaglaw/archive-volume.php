@@ -12,24 +12,27 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 get_header();
 
-// Gather all volumes ordered newest-first.
-$all_volumes = get_posts( array(
-	'post_type'      => 'volume',
-	'posts_per_page' => -1,
-	'post_status'    => 'publish',
-	'orderby'        => 'date',
-	'order'          => 'DESC',
-) );
-$all_issues   = get_posts( array( 'post_type' => 'issue',   'posts_per_page' => -1, 'post_status' => 'publish' ) );
-$all_articles = get_posts( array( 'post_type' => 'article', 'posts_per_page' => -1, 'post_status' => 'publish' ) );
+// Use the paginated main query and batch relationships for this page only.
+$page_volumes       = $GLOBALS['wp_query']->posts;
+$page_volume_ids    = wp_list_pluck( $page_volumes, 'ID' );
+$issues_by_volume   = unilaglaw_get_issues_by_volume( $page_volume_ids );
+$page_issue_ids     = array();
+$volume_post_counts = wp_count_posts( 'volume' );
+$article_post_counts = wp_count_posts( 'article' );
 
-$volume_count  = count( $all_volumes );
-$article_count = count( $all_articles );
+foreach ( $issues_by_volume as $volume_issues ) {
+	$page_issue_ids = array_merge( $page_issue_ids, wp_list_pluck( $volume_issues, 'ID' ) );
+}
 
-// Group volumes by decade.
+$article_counts = unilaglaw_get_article_counts_by_issue( $page_issue_ids );
+$volume_count   = isset( $volume_post_counts->publish ) ? (int) $volume_post_counts->publish : 0;
+$article_count  = isset( $article_post_counts->publish ) ? (int) $article_post_counts->publish : 0;
+
+// Group only the current archive page by decade.
 $decades = array();
-foreach ( $all_volumes as $vol ) {
-	$year   = (int) get_the_date( 'Y', $vol );
+foreach ( $page_volumes as $vol ) {
+	$publication_year = function_exists( 'get_field' ) ? get_field( 'publication_year', $vol->ID ) : '';
+	$year   = absint( $publication_year ) ?: (int) get_the_date( 'Y', $vol );
 	$decade = (int) floor( $year / 10 ) * 10;
 	if ( ! isset( $decades[ $decade ] ) ) {
 		$decades[ $decade ] = array();
@@ -103,15 +106,13 @@ krsort( $decades ); // Most recent decade first.
     <?php if ( ! empty( $decades ) ) :
       foreach ( $decades as $decade => $decade_volumes ) :
         $decade_label    = $decade . 's';
-        $dec_article_ids = array();
+        $dec_articles    = 0;
         foreach ( $decade_volumes as $dv ) {
-          $div = unilaglaw_get_volume_issues( $dv->ID );
-          foreach ( $div as $di ) {
-            $arts = unilaglaw_get_issue_articles( $di->ID );
-            foreach ( $arts as $da ) $dec_article_ids[] = $da->ID;
+          $decade_issues = $issues_by_volume[ $dv->ID ] ?? array();
+          foreach ( $decade_issues as $decade_issue ) {
+            $dec_articles += $article_counts[ $decade_issue->ID ] ?? 0;
           }
         }
-        $dec_articles = count( array_unique( $dec_article_ids ) );
     ?>
       <div class="decade-row">
         <div class="decade-label">
@@ -133,12 +134,21 @@ krsort( $decades ); // Most recent decade first.
             </thead>
             <tbody>
               <?php foreach ( $decade_volumes as $vol ) :
-                $vol_issues     = unilaglaw_get_volume_issues( $vol->ID );
-                $vol_year       = get_the_date( 'Y', $vol );
+                $vol_issues     = $issues_by_volume[ $vol->ID ] ?? array();
+                $stored_year    = function_exists( 'get_field' ) ? get_field( 'publication_year', $vol->ID ) : '';
+                $vol_year       = absint( $stored_year ) ?: get_the_date( 'Y', $vol );
                 $vol_title_full = get_the_title( $vol );
-                $vol_excerpt    = has_excerpt( $vol ) ? get_the_excerpt( $vol ) : $vol_title_full;
+                if ( empty( $vol_issues ) ) :
+              ?>
+                <tr>
+                  <td><span class="vol-num"><?php echo esc_html( strtoupper( unilaglaw_format_journal_label( $vol_title_full, 'volume', 'short' ) ) ); ?></span></td>
+                  <td><span class="vol-title"><?php esc_html_e( 'Issue details pending', 'unilaglaw' ); ?></span></td>
+                  <td style="font-family:var(--mono);font-size:12px;color:var(--ink-3);"><?php echo esc_html( $vol_year ); ?></td>
+                  <td style="text-align:right;"><a class="read-more" href="<?php echo esc_url( get_permalink( $vol ) ); ?>"><?php esc_html_e( 'View →', 'unilaglaw' ); ?></a></td>
+                </tr>
+              <?php
+                endif;
                 foreach ( $vol_issues as $issue ) :
-                  $issue_year    = get_the_date( 'Y', $issue );
                   $issue_excerpt = has_excerpt( $issue ) ? get_the_excerpt( $issue ) : get_the_title( $issue );
               ?>
                 <tr>
@@ -148,7 +158,7 @@ krsort( $decades ); // Most recent decade first.
                     </span>
                   </td>
                   <td><span class="vol-title"><?php echo esc_html( $issue_excerpt ); ?></span></td>
-                  <td style="font-family:var(--mono);font-size:12px;color:var(--ink-3);"><?php echo esc_html( $issue_year ); ?></td>
+                  <td style="font-family:var(--mono);font-size:12px;color:var(--ink-3);"><?php echo esc_html( $vol_year ); ?></td>
                   <td style="text-align:right;"><a class="read-more" href="<?php echo esc_url( get_permalink( $issue ) ); ?>"><?php esc_html_e( 'Read →', 'unilaglaw' ); ?></a></td>
                 </tr>
               <?php endforeach; // issues
@@ -171,6 +181,16 @@ krsort( $decades ); // Most recent decade first.
         </div>
       </div>
     <?php endif; ?>
+
+    <?php
+    the_posts_pagination(
+      array(
+        'mid_size'  => 1,
+        'prev_text' => esc_html__( 'Previous', 'unilaglaw' ),
+        'next_text' => esc_html__( 'Next', 'unilaglaw' ),
+      )
+    );
+    ?>
   </div>
 </section>
 

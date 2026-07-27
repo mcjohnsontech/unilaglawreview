@@ -57,6 +57,51 @@ function unilaglaw_get_valid_acf_post_object( $field_name, $post_id, $expected_p
 }
 
 /**
+ * Prime linked Post Object records and metadata for an archive page.
+ *
+ * @param int[]    $source_ids Source post IDs from the main query.
+ * @param string[] $meta_keys  Scalar Post Object meta keys.
+ */
+function unilaglaw_prime_related_post_caches( array $source_ids, array $meta_keys ) {
+	$source_ids = array_values( array_unique( array_filter( array_map( 'absint', $source_ids ) ) ) );
+	$meta_keys  = array_values( array_unique( array_filter( array_map( 'sanitize_key', $meta_keys ) ) ) );
+
+	if ( empty( $source_ids ) || empty( $meta_keys ) ) {
+		return;
+	}
+
+	update_meta_cache( 'post', $source_ids );
+	$related_ids = array();
+
+	foreach ( $source_ids as $source_id ) {
+		foreach ( $meta_keys as $meta_key ) {
+			$related_id = absint( get_post_meta( $source_id, $meta_key, true ) );
+			if ( $related_id ) {
+				$related_ids[] = $related_id;
+			}
+		}
+	}
+
+	$related_ids = array_values( array_unique( $related_ids ) );
+	if ( empty( $related_ids ) ) {
+		return;
+	}
+
+	get_posts(
+		array(
+			'post_type'              => 'any',
+			'post__in'               => $related_ids,
+			'posts_per_page'         => count( $related_ids ),
+			'post_status'            => 'publish',
+			'orderby'                => 'post__in',
+			'no_found_rows'          => true,
+			'update_post_meta_cache' => true,
+			'update_post_term_cache' => false,
+		)
+	);
+}
+
+/**
  * Resolve the canonical relationships for an Article.
  *
  * Volume is derived from Article.issue -> Issue.related_volume. The legacy
@@ -449,6 +494,101 @@ function unilaglaw_get_issue_articles( $issue_id ) {
 }
 
 /**
+ * Count published Articles for multiple Issues with one relationship query.
+ *
+ * @param int[] $issue_ids Issue post IDs.
+ * @return array<int,int> Counts keyed by Issue ID.
+ */
+function unilaglaw_get_article_counts_by_issue( array $issue_ids ) {
+	$issue_ids = array_values( array_unique( array_filter( array_map( 'absint', $issue_ids ) ) ) );
+	$counts    = array_fill_keys( $issue_ids, 0 );
+
+	if ( empty( $issue_ids ) ) {
+		return $counts;
+	}
+
+	$article_ids = get_posts(
+		array(
+			'post_type'              => 'article',
+			'posts_per_page'         => -1,
+			'post_status'            => 'publish',
+			'fields'                 => 'ids',
+			'no_found_rows'          => true,
+			'orderby'                => 'none',
+			'update_post_meta_cache' => true,
+			'update_post_term_cache' => false,
+			'meta_query'             => array(
+				array(
+					'key'     => 'issue',
+					'value'   => $issue_ids,
+					'compare' => 'IN',
+					'type'    => 'NUMERIC',
+				),
+			),
+		)
+	);
+
+	foreach ( $article_ids as $article_id ) {
+		$issue_id = absint( get_post_meta( $article_id, 'issue', true ) );
+		if ( isset( $counts[ $issue_id ] ) ) {
+			++$counts[ $issue_id ];
+		}
+	}
+
+	return $counts;
+}
+
+/**
+ * Return published Issues grouped by their related Volume.
+ *
+ * The input is always a bounded set from the current archive page or a single
+ * Volume, so the relationship query cannot expand to the complete archive.
+ *
+ * @param int[] $volume_ids Volume post IDs.
+ * @return array<int,WP_Post[]> Issues keyed by Volume ID.
+ */
+function unilaglaw_get_issues_by_volume( array $volume_ids ) {
+	$volume_ids = array_values( array_unique( array_filter( array_map( 'absint', $volume_ids ) ) ) );
+	$grouped    = array_fill_keys( $volume_ids, array() );
+
+	if ( empty( $volume_ids ) ) {
+		return $grouped;
+	}
+
+	$issues = get_posts(
+		array(
+			'post_type'              => 'issue',
+			'posts_per_page'         => -1,
+			'post_status'            => 'publish',
+			'orderby'                => array(
+				'date' => 'DESC',
+				'ID'   => 'DESC',
+			),
+			'no_found_rows'          => true,
+			'update_post_meta_cache' => true,
+			'update_post_term_cache' => false,
+			'meta_query'             => array(
+				array(
+					'key'     => 'related_volume',
+					'value'   => $volume_ids,
+					'compare' => 'IN',
+					'type'    => 'NUMERIC',
+				),
+			),
+		)
+	);
+
+	foreach ( $issues as $issue ) {
+		$volume_id = absint( get_post_meta( $issue->ID, 'related_volume', true ) );
+		if ( isset( $grouped[ $volume_id ] ) ) {
+			$grouped[ $volume_id ][] = $issue;
+		}
+	}
+
+	return $grouped;
+}
+
+/**
  * Return published issue posts attached to a specific volume.
  *
  * @param int $volume_id Volume post ID.
@@ -459,23 +599,8 @@ function unilaglaw_get_volume_issues( $volume_id ) {
 		return array();
 	}
 
-	return get_posts(
-		array(
-			'post_type'      => 'issue',
-			'posts_per_page' => -1,
-			'post_status'    => 'publish',
-			'orderby'        => 'date',
-			'order'          => 'DESC',
-			'meta_query'     => array(
-				array(
-					'key'     => 'related_volume',
-					'value'   => intval( $volume_id ),
-					'compare' => '=',
-					'type'    => 'NUMERIC',
-				),
-			),
-		)
-	);
+	$grouped = unilaglaw_get_issues_by_volume( array( $volume_id ) );
+	return $grouped[ absint( $volume_id ) ] ?? array();
 }
 
 /**

@@ -12,6 +12,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 get_header();
 
 $volumes_url = get_post_type_archive_link( 'volume' ) ?: home_url( '/volumes/' );
+$article_ids = wp_list_pluck( $GLOBALS['wp_query']->posts, 'ID' );
+unilaglaw_prime_related_post_caches( $article_ids, array( 'issue', 'volume', 'authors' ) );
 ?>
 
 <section class="pagehead">

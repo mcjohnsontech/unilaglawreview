@@ -88,3 +88,19 @@ add_action( 'after_setup_theme', 'unilaglaw_load_textdomain' );
 require_once get_stylesheet_directory() . '/inc/template-tags.php';
 require_once get_stylesheet_directory() . '/inc/block-patterns.php';
 require_once get_stylesheet_directory() . '/inc/submissions.php';
+
+/**
+ * Keep public journal archives bounded and consistently paginated.
+ *
+ * @param WP_Query $query Main query.
+ */
+function unilaglaw_configure_journal_archives( $query ) {
+	if ( is_admin() || ! $query->is_main_query() || ! $query->is_post_type_archive( array( 'article', 'issue', 'volume' ) ) ) {
+		return;
+	}
+
+	$query->set( 'post_status', 'publish' );
+	$query->set( 'posts_per_page', 12 );
+	$query->set( 'ignore_sticky_posts', true );
+}
+add_action( 'pre_get_posts', 'unilaglaw_configure_journal_archives' );
