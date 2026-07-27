@@ -99,6 +99,19 @@ function unilaglaw_load_textdomain() {
 }
 add_action( 'after_setup_theme', 'unilaglaw_load_textdomain' );
 
+/**
+ * Expose a non-sensitive release marker for deployment verification.
+ */
+function unilaglaw_output_release_marker() {
+	$theme = wp_get_theme();
+
+	printf(
+		'<meta name="unilaglaw-release" content="%s">' . "\n",
+		esc_attr( $theme->get( 'Version' ) )
+	);
+}
+add_action( 'wp_head', 'unilaglaw_output_release_marker', 1 );
+
 require_once get_stylesheet_directory() . '/inc/template-tags.php';
 require_once get_stylesheet_directory() . '/inc/block-patterns.php';
 require_once get_stylesheet_directory() . '/inc/submissions.php';

@@ -1,0 +1,65 @@
+name: Theme quality
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      verify_deployment:
+        description: Verify the deployed public site after quality checks
+        required: false
+        type: boolean
+        default: false
+      base_url:
+        description: Public site URL
+        required: false
+        type: string
+        default: https://unilaglawreview.com
+      expected_release:
+        description: Expected public theme release
+        required: false
+        type: string
+        default: 1.9.0
+
+permissions:
+  contents: read
+
+concurrency:
+  group: theme-quality-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    name: PHP, JavaScript, JSON, and regressions
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "7.4"
+          coverage: none
+
+      - name: Run quality checks
+        run: bash scripts/quality-check.sh
+
+  deployment:
+    name: Public deployment verification
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.verify_deployment }}
+    needs: quality
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Verify public routes and release marker
+        run: bash scripts/verify-deployment.sh "$BASE_URL" "$EXPECTED_RELEASE"
+        env:
+          BASE_URL: ${{ inputs.base_url }}
+          EXPECTED_RELEASE: ${{ inputs.expected_release }}
