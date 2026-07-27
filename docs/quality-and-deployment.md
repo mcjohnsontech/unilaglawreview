@@ -16,9 +16,17 @@ It requires PHP CLI, Node.js, and Python 3. The command:
 - checks CSS braces, the canonical token block, and custom-property references;
 - protects the relationship, PDF, accessibility, and bounded-query contracts.
 
-GitHub Actions runs the same command on every pull request and every push to
-`main`. The workflow has read-only repository permission and cancels superseded
-runs on the same ref.
+GitHub Actions runs the same command with PHP 7.4, 8.1, and 8.2 on every pull
+request and every branch push. PHP 7.4 is the theme's documented minimum; the
+newer jobs protect compatibility with supported production runtimes. The
+workflow has read-only repository permission and cancels superseded runs on the
+same ref.
+
+Earlier feature-branch commits had no visible workflow result because the
+workflow only listened for pushes to `main`, pull requests, and manual runs.
+Listening to every branch push now provides feedback before a pull request is
+opened. Do not describe a commit as passing CI until GitHub has completed the
+corresponding workflow run.
 
 ## EasyWP deployment
 

@@ -3,7 +3,7 @@ name: Theme quality
 on:
   push:
     branches:
-      - main
+      - "**"
   pull_request:
   workflow_dispatch:
     inputs:
@@ -32,9 +32,16 @@ concurrency:
 
 jobs:
   quality:
-    name: PHP, JavaScript, JSON, and regressions
+    name: Quality (PHP ${{ matrix.php }})
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        php:
+          - "7.4"
+          - "8.1"
+          - "8.2"
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -42,7 +49,7 @@ jobs:
       - name: Set up PHP
         uses: shivammathur/setup-php@v2
         with:
-          php-version: "7.4"
+          php-version: ${{ matrix.php }}
           coverage: none
 
       - name: Run quality checks
