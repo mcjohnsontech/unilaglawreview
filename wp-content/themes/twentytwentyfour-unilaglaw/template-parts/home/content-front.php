@@ -151,8 +151,7 @@ if ( $front_page_id ) {
       $la_thumb    = get_the_post_thumbnail( $lead_article, 'large' );
       $la_author1  = ! empty( $la_authors ) ? $la_authors[0] : null;
       $la_initial  = $la_author1 ? strtoupper( mb_substr( get_the_title( $la_author1 ), 0, 1 ) ) : 'A';
-      $la_affil    = ( $la_author1 && function_exists( 'get_field' ) ) ? get_field( 'institution', $la_author1->ID ) : '';
-      if ( ! $la_affil && $la_author1 ) $la_affil = wp_strip_all_tags( get_the_excerpt( $la_author1 ) );
+      $la_affil    = unilaglaw_get_article_author_institutions( $la_authors );
       $la_pages     = function_exists( 'get_field' ) ? get_field( 'page_count',     $lead_article->ID ) : '';
       $la_words     = str_word_count( wp_strip_all_tags( get_the_content( null, false, $lead_article ) ) );
       $la_readtime  = max( 1, (int) round( $la_words / 250 ) );
@@ -171,8 +170,8 @@ if ( $front_page_id ) {
         <div style="display:flex;gap:24px;align-items:center;padding:20px 0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);">
           <div style="width:56px;height:56px;border-radius:50%;background:var(--paper-2);border:1px solid var(--rule);display:grid;place-items:center;font-family:var(--serif);color:var(--accent);font-style:italic;font-size:22px;flex-shrink:0;"><?php echo esc_html( $la_initial ); ?></div>
           <div style="min-width:0;">
-            <?php if ( $la_author1 ) : ?>
-              <div style="font-family:var(--serif);font-style:italic;font-size:19px;color:var(--ink);"><?php echo esc_html( get_the_title( $la_author1 ) ); ?></div>
+            <?php if ( $la_authors ) : ?>
+              <div style="font-family:var(--serif);font-style:italic;font-size:19px;color:var(--ink);"><?php echo wp_kses_post( unilaglaw_get_article_author_list( $la_authors ) ); ?></div>
               <?php if ( $la_affil ) : ?><div style="font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-4);margin-top:4px;"><?php echo esc_html( $la_affil ); ?></div><?php endif; ?>
             <?php else : ?>
               <div style="font-family:var(--serif);font-style:italic;font-size:19px;color:var(--ink);"><?php esc_html_e( 'Editorial Board', 'unilaglaw' ); ?></div>
@@ -229,8 +228,7 @@ if ( $front_page_id ) {
       <div class="toc">
         <?php foreach ( $toc_articles as $i => $article ) :
           $ta_authors = unilaglaw_get_article_authors( $article->ID );
-          $ta_author1 = ! empty( $ta_authors ) ? $ta_authors[0] : null;
-          $ta_affil   = ( $ta_author1 && function_exists( 'get_field' ) ) ? get_field( 'institution', $ta_author1->ID ) : '';
+          $ta_affil   = unilaglaw_get_article_author_institutions( $ta_authors );
           $ta_citation= function_exists( 'get_field' ) ? get_field( 'citation', $article->ID ) : '';
           $ta_cat     = unilaglaw_get_article_type( $article->ID );
           $ta_label   = $ta_cat ?: __( 'Article', 'unilaglaw' );
@@ -242,8 +240,8 @@ if ( $front_page_id ) {
               <div class="toc-title"><?php echo esc_html( get_the_title( $article ) ); ?></div>
             </div>
             <div class="toc-author">
-              <?php if ( $ta_author1 ) :
-                echo esc_html( get_the_title( $ta_author1 ) );
+              <?php if ( $ta_authors ) :
+                echo wp_kses_post( unilaglaw_get_article_author_list( $ta_authors ) );
                 if ( $ta_affil ) : ?><small><?php echo esc_html( $ta_affil ); ?></small><?php endif;
               else : esc_html_e( 'Editorial Board', 'unilaglaw' ); endif; ?>
             </div>

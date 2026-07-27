@@ -100,9 +100,8 @@ $eyebrow_text = implode( ' · ', $eyebrow_parts );
 
     <?php if ( $lead_article ) :
       $la_authors  = unilaglaw_get_article_authors( $lead_article->ID );
-      $la_author1  = ! empty( $la_authors ) ? $la_authors[0] : null;
       $la_abstract = function_exists( 'get_field' ) ? get_field( 'abstract', $lead_article->ID ) : '';
-      $la_affil    = ( $la_author1 && function_exists( 'get_field' ) ) ? get_field( 'institution', $la_author1->ID ) : '';
+      $la_affil    = unilaglaw_get_article_author_institutions( $la_authors );
       $la_cat      = unilaglaw_get_article_type( $lead_article->ID );
       $la_citation = function_exists( 'get_field' ) ? get_field( 'citation', $lead_article->ID ) : '';
       $la_thumb    = get_the_post_thumbnail( $lead_article, 'large' );
@@ -121,8 +120,8 @@ $eyebrow_text = implode( ' · ', $eyebrow_parts );
         <?php elseif ( has_excerpt( $lead_article ) ) : ?>
           <p style="font-family:var(--serif);font-size:18px;line-height:1.55;color:var(--ink-2);margin:0 0 24px;"><?php echo wp_kses_post( get_the_excerpt( $lead_article ) ); ?></p>
         <?php endif; ?>
-        <?php if ( $la_author1 ) : ?>
-          <div style="font-family:var(--serif);font-style:italic;font-size:18px;color:var(--ink);"><?php echo esc_html( get_the_title( $la_author1 ) ); ?></div>
+        <?php if ( $la_authors ) : ?>
+          <div style="font-family:var(--serif);font-style:italic;font-size:18px;color:var(--ink);"><?php echo wp_kses_post( unilaglaw_get_article_author_list( $la_authors ) ); ?></div>
           <?php if ( $la_affil ) : ?><div style="font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-4);margin:4px 0 24px;"><?php echo esc_html( $la_affil ); ?></div><?php else : ?><div style="margin-bottom:24px;"></div><?php endif; ?>
         <?php endif; ?>
         <a class="read-more" href="<?php echo esc_url( get_permalink( $lead_article ) ); ?>">
@@ -143,8 +142,7 @@ $eyebrow_text = implode( ' · ', $eyebrow_parts );
       <div class="toc" style="border-top:0;">
         <?php foreach ( $rest_articles as $i => $article ) :
           $a_authors  = unilaglaw_get_article_authors( $article->ID );
-          $a_author1  = ! empty( $a_authors ) ? $a_authors[0] : null;
-          $a_affil    = ( $a_author1 && function_exists( 'get_field' ) ) ? get_field( 'institution', $a_author1->ID ) : '';
+          $a_affil    = unilaglaw_get_article_author_institutions( $a_authors );
           $a_citation = function_exists( 'get_field' ) ? get_field( 'citation', $article->ID ) : '';
           $a_cat      = unilaglaw_get_article_type( $article->ID );
           $a_label    = $a_cat ?: __( 'Article', 'unilaglaw' );
@@ -160,8 +158,8 @@ $eyebrow_text = implode( ' · ', $eyebrow_parts );
               <div class="toc-title"><?php echo esc_html( get_the_title( $article ) ); ?></div>
             </div>
             <div class="toc-author">
-              <?php if ( $a_author1 ) :
-                echo esc_html( get_the_title( $a_author1 ) );
+              <?php if ( $a_authors ) :
+                echo wp_kses_post( unilaglaw_get_article_author_list( $a_authors ) );
                 if ( $a_affil ) : ?><small><?php echo esc_html( $a_affil ); ?></small><?php endif;
               else : esc_html_e( 'Editorial Board', 'unilaglaw' ); endif; ?>
             </div>

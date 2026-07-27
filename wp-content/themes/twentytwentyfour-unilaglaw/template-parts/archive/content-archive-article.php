@@ -23,7 +23,7 @@ if ( ! $issue ) {
 if ( ! $volume ) {
 	$missing_relationships[] = __( 'Volume', 'unilaglaw' );
 }
-if ( ! $relationships['author'] ) {
+if ( empty( $relationships['authors'] ) ) {
 	$missing_relationships[] = __( 'Author', 'unilaglaw' );
 }
 ?>

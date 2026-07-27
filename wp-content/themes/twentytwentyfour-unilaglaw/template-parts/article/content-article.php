@@ -16,8 +16,7 @@ $volume        = $relationships['volume'];
 $issue         = $relationships['issue'];
 $authors    = unilaglaw_get_article_authors( $post_id );
 $author1    = ! empty( $authors ) ? $authors[0] : null;
-$affil      = ( $author1 && function_exists( 'get_field' ) ) ? get_field( 'institution', $author1->ID ) : '';
-if ( ! $affil && $author1 ) $affil = wp_strip_all_tags( get_the_excerpt( $author1 ) );
+$affil      = unilaglaw_get_article_author_institutions( $authors );
 $citation   = function_exists( 'get_field' ) ? get_field( 'citation',       $post_id ) : '';
 $abstract   = function_exists( 'get_field' ) ? get_field( 'abstract',       $post_id ) : '';
 $keywords   = function_exists( 'get_field' ) ? unilaglaw_get_article_keywords( get_field( 'keywords', $post_id ) ) : array();
@@ -126,11 +125,9 @@ if ( $issue ) {
       </div>
     <?php endif; ?>
 
-    <?php if ( $author1 ) : ?>
-      <p class="byline"><?php esc_html_e( 'By', 'unilaglaw' ); ?> <a href="<?php echo esc_url( get_permalink( $author1 ) ); ?>"><?php echo esc_html( get_the_title( $author1 ) ); ?></a></p>
+    <?php if ( $authors ) : ?>
+      <p class="byline"><?php esc_html_e( 'By', 'unilaglaw' ); ?> <?php echo wp_kses_post( unilaglaw_get_article_author_list( $authors ) ); ?></p>
       <?php if ( $affil ) : ?><p class="affil"><?php echo esc_html( $affil ); ?></p><?php endif; ?>
-    <?php elseif ( ! empty( $authors ) ) : ?>
-      <p class="byline"><?php echo wp_kses_post( unilaglaw_get_article_author_list( $authors ) ); ?></p>
     <?php endif; ?>
 
     <?php if ( $abstract ) : ?>
@@ -171,10 +168,10 @@ if ( $issue ) {
       </ul>
       <p class="screen-reader-text" role="status" aria-live="polite" aria-atomic="true" data-article-action-status></p>
     </div>
-    <?php if ( $author1 ) : ?>
+    <?php if ( $authors ) : ?>
     <div class="side-block">
-      <h5><?php esc_html_e( 'Author', 'unilaglaw' ); ?></h5>
-      <p style="font-family:var(--serif);font-style:italic;font-size:17px;color:var(--ink);margin:0 0 6px;letter-spacing:0;text-transform:none;"><?php echo esc_html( get_the_title( $author1 ) ); ?></p>
+      <h5><?php echo esc_html( _n( 'Author', 'Authors', count( $authors ), 'unilaglaw' ) ); ?></h5>
+      <p style="font-family:var(--serif);font-style:italic;font-size:17px;color:var(--ink);margin:0 0 6px;letter-spacing:0;text-transform:none;"><?php echo wp_kses_post( unilaglaw_get_article_author_list( $authors ) ); ?></p>
       <?php if ( $affil ) : ?><p><?php echo esc_html( $affil ); ?></p><?php endif; ?>
     </div>
     <?php endif; ?>
@@ -199,12 +196,11 @@ if ( $issue ) {
       <?php if ( $next_article ) :
         $na_cat = unilaglaw_get_article_type( $next_article->ID );
         $na_authors = unilaglaw_get_article_authors( $next_article->ID );
-        $na_author1 = ! empty( $na_authors ) ? $na_authors[0] : null;
       ?>
         <a href="<?php echo esc_url( get_permalink( $next_article ) ); ?>" style="padding:32px;background:var(--card);border:1px solid var(--rule);display:flex;flex-direction:column;gap:14px;text-decoration:none;color:inherit;">
           <?php if ( $na_cat ) : ?><div style="font-family:var(--mono);font-size:11px;letter-spacing:.2em;color:var(--accent);"><?php echo esc_html( strtoupper( $na_cat ) ); ?></div><?php endif; ?>
           <h3 style="font-family:var(--serif);font-size:24px;font-weight:500;margin:0;line-height:1.2;"><?php echo esc_html( get_the_title( $next_article ) ); ?></h3>
-          <?php if ( $na_author1 ) : ?><div style="font-family:var(--serif);font-style:italic;color:var(--ink-2);"><?php echo esc_html( get_the_title( $na_author1 ) ); ?></div><?php endif; ?>
+          <?php if ( $na_authors ) : ?><div style="font-family:var(--serif);font-style:italic;color:var(--ink-2);"><?php echo wp_kses_post( unilaglaw_get_article_author_list( $na_authors ) ); ?></div><?php endif; ?>
           <span class="read-more"><?php esc_html_e( 'Next article →', 'unilaglaw' ); ?></span>
         </a>
       <?php endif; ?>

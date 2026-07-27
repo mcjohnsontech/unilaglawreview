@@ -37,8 +37,7 @@ unilaglaw_prime_related_post_caches( $article_ids, array( 'issue', 'volume', 'au
       <div class="toc" style="border-top:0;">
         <?php $i = 0; while ( have_posts() ) : the_post(); $i++;
           $a_authors = unilaglaw_get_article_authors( get_the_ID() );
-          $a_author1 = ! empty( $a_authors ) ? $a_authors[0] : null;
-          $a_affil   = ( $a_author1 && function_exists( 'get_field' ) ) ? get_field( 'institution', $a_author1->ID ) : '';
+          $a_affil   = unilaglaw_get_article_author_institutions( $a_authors );
           $a_cat     = unilaglaw_get_article_type( get_the_ID() );
           $a_label   = $a_cat ?: __( 'Article', 'unilaglaw' );
           $a_citation= function_exists( 'get_field' ) ? get_field( 'citation', get_the_ID() ) : '';
@@ -50,8 +49,8 @@ unilaglaw_prime_related_post_caches( $article_ids, array( 'issue', 'volume', 'au
               <div class="toc-title"><?php the_title(); ?></div>
             </div>
             <div class="toc-author">
-              <?php if ( $a_author1 ) :
-                echo esc_html( get_the_title( $a_author1 ) );
+              <?php if ( $a_authors ) :
+                echo wp_kses_post( unilaglaw_get_article_author_list( $a_authors ) );
                 if ( $a_affil ) : ?><small><?php echo esc_html( $a_affil ); ?></small><?php endif;
               else : esc_html_e( 'Editorial Board', 'unilaglaw' ); endif; ?>
             </div>

@@ -60,7 +60,7 @@ function unilaglaw_get_valid_acf_post_object( $field_name, $post_id, $expected_p
  * Prime linked Post Object records and metadata for an archive page.
  *
  * @param int[]    $source_ids Source post IDs from the main query.
- * @param string[] $meta_keys  Scalar Post Object meta keys.
+ * @param string[] $meta_keys  Post Object meta keys.
  */
 function unilaglaw_prime_related_post_caches( array $source_ids, array $meta_keys ) {
 	$source_ids = array_values( array_unique( array_filter( array_map( 'absint', $source_ids ) ) ) );
@@ -75,9 +75,14 @@ function unilaglaw_prime_related_post_caches( array $source_ids, array $meta_key
 
 	foreach ( $source_ids as $source_id ) {
 		foreach ( $meta_keys as $meta_key ) {
-			$related_id = absint( get_post_meta( $source_id, $meta_key, true ) );
-			if ( $related_id ) {
-				$related_ids[] = $related_id;
+			$related_values = get_post_meta( $source_id, $meta_key, true );
+			$related_values = is_array( $related_values ) ? $related_values : array( $related_values );
+
+			foreach ( $related_values as $related_value ) {
+				$related_id = absint( $related_value );
+				if ( $related_id ) {
+					$related_ids[] = $related_id;
+				}
 			}
 		}
 	}
@@ -116,6 +121,7 @@ function unilaglaw_prime_related_post_caches( array $source_ids, array $meta_key
  *     volume: WP_Post|null,
  *     volume_source: string,
  *     volume_mismatch: bool,
+ *     authors: WP_Post[],
  *     author: WP_Post|null
  * }
  */
@@ -123,7 +129,8 @@ function unilaglaw_get_article_relationships( $article_id ) {
 	$article_id     = absint( $article_id );
 	$issue          = unilaglaw_get_valid_acf_post_object( 'issue', $article_id, 'issue' );
 	$direct_volume  = unilaglaw_get_valid_acf_post_object( 'volume', $article_id, 'volume' );
-	$author         = unilaglaw_get_valid_acf_post_object( 'authors', $article_id, 'article_author' );
+	$authors        = unilaglaw_get_article_authors( $article_id );
+	$author         = ! empty( $authors ) ? $authors[0] : null;
 	$derived_volume = $issue
 		? unilaglaw_get_valid_acf_post_object( 'related_volume', $issue->ID, 'volume' )
 		: null;
@@ -138,6 +145,7 @@ function unilaglaw_get_article_relationships( $article_id ) {
 		'volume'          => $volume,
 		'volume_source'   => $source,
 		'volume_mismatch' => $derived_volume && $direct_volume && $derived_volume->ID !== $direct_volume->ID,
+		'authors'         => $authors,
 		'author'          => $author,
 	);
 }
@@ -149,11 +157,11 @@ function unilaglaw_get_article_relationships( $article_id ) {
  * @return WP_Post[]
  */
 function unilaglaw_get_article_authors( $post_id = null ) {
-	if ( ! function_exists( 'get_field' ) ) {
-		return array();
-	}
+	$post_id = null === $post_id ? get_the_ID() : absint( $post_id );
+	$authors = function_exists( 'get_field' )
+		? get_field( 'field_6a1331d8d1b7f', $post_id )
+		: get_post_meta( $post_id, 'authors', true );
 
-	$authors = get_field( 'authors', $post_id );
 	if ( empty( $authors ) ) {
 		return array();
 	}
@@ -170,28 +178,37 @@ function unilaglaw_get_article_authors( $post_id = null ) {
 		return array();
 	}
 
-	return array_values( array_filter( array_map( static function( $author ) {
+	$normalized = array_filter( array_map( static function( $author ) {
 		if ( $author instanceof WP_Post ) {
-			return $author;
+			$post = $author;
+		} elseif ( is_numeric( $author ) ) {
+			$post = get_post( absint( $author ) );
+		} else {
+			return null;
 		}
 
-		if ( is_numeric( $author ) ) {
-			return get_post( intval( $author ) );
+		if ( ! $post || 'article_author' !== $post->post_type || 'publish' !== $post->post_status ) {
+			return null;
 		}
 
-		return null;
-	}, $authors ) ) );
+		return $post;
+	}, $authors ) );
+
+	$unique = array();
+	foreach ( $normalized as $author ) {
+		$unique[ $author->ID ] = $author;
+	}
+
+	return array_values( $unique );
 }
 
 /**
  * Return published article posts written by a given article_author.
  *
- * The "authors" ACF field on `article` is a single-value Post Object field
- * (not a multi-value Relationship field), so ACF stores one scalar post ID
- * per article — a plain numeric meta_value, never a serialized array. A
- * straight numeric `=` comparison is therefore the correct (and only
- * necessary) match; LIKE/serialized-array matching would be solving for a
- * storage format this field doesn't use.
+ * Legacy Articles store one scalar numeric ID. Multi-author Articles store an
+ * ordered PHP-serialized array of string IDs. The quoted LIKE fragment was
+ * verified against ACF 6.8.6 raw storage and prevents Author 12 matching 112.
+ * This query is paginated in the Author archive phase.
  *
  * @param int $author_id article_author post ID.
  * @return WP_Post[]
@@ -209,11 +226,17 @@ function unilaglaw_get_articles_by_author( $author_id ) {
 			'orderby'        => 'date',
 			'order'          => 'DESC',
 			'meta_query'     => array(
+				'relation' => 'OR',
 				array(
 					'key'     => 'authors',
 					'value'   => intval( $author_id ),
 					'compare' => '=',
 					'type'    => 'NUMERIC',
+				),
+				array(
+					'key'     => 'authors',
+					'value'   => '"' . intval( $author_id ) . '"',
+					'compare' => 'LIKE',
 				),
 			),
 		)
@@ -421,6 +444,33 @@ function unilaglaw_get_article_author_list( array $authors ) {
 	}
 
 	return implode( ', ', $list );
+}
+
+/**
+ * Return unique Author institutions in editorial Author order.
+ *
+ * @param WP_Post[] $authors Author post objects.
+ * @return string
+ */
+function unilaglaw_get_article_author_institutions( array $authors ) {
+	$institutions = array();
+
+	if ( ! function_exists( 'get_field' ) ) {
+		return '';
+	}
+
+	foreach ( $authors as $author ) {
+		if ( ! $author instanceof WP_Post ) {
+			continue;
+		}
+
+		$institution = trim( (string) get_field( 'institution', $author->ID ) );
+		if ( $institution ) {
+			$institutions[] = $institution;
+		}
+	}
+
+	return implode( '; ', array_values( array_unique( $institutions ) ) );
 }
 
 /**

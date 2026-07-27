@@ -213,7 +213,7 @@
             "name": "authors",
             "aria-label": "",
             "type": "post_object",
-            "instructions": "",
+            "instructions": "Select one or more Authors in the order they should appear in the Article byline.",
             "required": 0,
             "conditional_logic": 0,
             "wrapper": {
@@ -227,8 +227,8 @@
             "post_status": "",
             "taxonomy": "",
             "return_format": "object",
-            "multiple": 0,
-            "allow_null": 0,
+            "multiple": 1,
+            "allow_null": 1,
             "allow_in_bindings": 0,
             "bidirectional": 0,
             "ui": 1,
@@ -256,5 +256,5 @@
     "display_title": "",
     "allow_ai_access": false,
     "ai_description": "",
-    "modified": 1785148800
+    "modified": 1785156000
 }

@@ -14,7 +14,7 @@ The journal uses these custom post type slugs:
 | `article` | A published journal article |
 | `issue` | An issue containing Articles |
 | `volume` | A volume containing Issues |
-| `article_author` | The current single Author record linked to an Article |
+| `article_author` | An Author record linked to one or more Articles |
 | `paper_submissions` | An editorial submission record |
 
 The custom post types are registered through CPT UI. Their labels, rewrite rules,
@@ -52,7 +52,7 @@ Location: `post_type == article`
 | `doi` | Text | String | DOI text |
 | `volume` | Post Object | Object, single | Compatibility field; targets `volume` |
 | `issue` | Post Object | Object, single | Canonical parent; targets `issue` |
-| `authors` | Post Object | Object, single | Targets `article_author`; despite its plural name, `multiple` is false |
+| `authors` | Post Object | Objects, ordered multiple | Targets `article_author`; legacy scalar IDs remain supported |
 
 ### Issue Details
 
@@ -92,8 +92,9 @@ Location: `post_type == article_author`
 | `email` | Email | String |
 | `profile_picture` | Image | Array, single |
 
-Author emails are intentionally public by owner decision. Templates must still
-validate and escape them.
+Public Author email output is controlled separately from the relationship
+schema. Templates must validate and escape any address that is permitted for
+public display.
 
 ### Submitted Paper Details
 
@@ -114,6 +115,21 @@ get_post_meta( $post_id, 'issue', true );
 return the scalar stored ID (commonly represented as a numeric string). Code must
 normalize either form to one valid post ID. Queries against these scalar fields
 must use exact equality (`=`), never `LIKE`.
+
+The Article `authors` field is the exception because it supports ordered
+co-authors. ACF 6.8.6 on the local WordPress 7.0.2 test site stored two selected
+Authors as an ordered serialized array of strings:
+
+```text
+a:2:{i:0;s:3:"131";i:1;s:3:"132";}
+```
+
+Legacy Articles retain one scalar numeric-string ID until an editor saves them.
+Author lookup therefore combines exact numeric equality for scalar records with
+a precise quoted serialized match such as `LIKE '"12"'`. The quotes prevent
+Author 12 from matching 112. Serialized meta queries are less efficient than a
+normalized index, so Author results must remain paginated. No custom table,
+taxonomy, reverse metadata, or automatic conversion is introduced.
 
 File and image storage also differs from the configured ACF return value:
 
@@ -136,8 +152,9 @@ template assumptions:
 | Article `article_type` | Remove the absent ACF fallback; use the existing taxonomy |
 | Article `footnote_count` | Remove decorative UI and dead code |
 
-The Article `authors` field remains singular until a separately approved,
-reversible multi-author schema and data migration is prepared.
+The Article `authors` field supports ordered multiple Authors. Existing scalar
+values are normalized in memory through the exact ACF field key and are not
+rewritten until a normal editor save.
 
 ## Ownership boundaries
 
