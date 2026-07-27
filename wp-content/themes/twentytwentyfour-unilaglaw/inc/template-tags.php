@@ -208,23 +208,39 @@ function unilaglaw_get_article_authors( $post_id = null ) {
  * Legacy Articles store one scalar numeric ID. Multi-author Articles store an
  * ordered PHP-serialized array of string IDs. The quoted LIKE fragment was
  * verified against ACF 6.8.6 raw storage and prevents Author 12 matching 112.
- * This query is paginated in the Author archive phase.
+ * Results use the editor-controlled Article order and the configured Author
+ * archive page size.
  *
  * @param int $author_id article_author post ID.
- * @return WP_Post[]
+ * @param int $paged     Page number.
+ * @return WP_Query
  */
-function unilaglaw_get_articles_by_author( $author_id ) {
+function unilaglaw_get_articles_by_author( $author_id, $paged = 1 ) {
+	$page_size = absint( unilaglaw_get_setting( 'author_archive_page_size', 12 ) );
+	$page_size = max( 6, min( 48, $page_size ) );
+
 	if ( empty( $author_id ) ) {
-		return array();
+		return new WP_Query(
+			array(
+				'post_type'      => 'article',
+				'post__in'       => array( 0 ),
+				'posts_per_page' => $page_size,
+			)
+		);
 	}
 
-	return get_posts(
+	return new WP_Query(
 		array(
 			'post_type'      => 'article',
-			'posts_per_page' => -1,
+			'posts_per_page' => $page_size,
+			'paged'          => max( 1, absint( $paged ) ),
 			'post_status'    => 'publish',
-			'orderby'        => 'date',
-			'order'          => 'DESC',
+			'orderby'        => array(
+				'menu_order' => 'ASC',
+				'date'       => 'ASC',
+				'ID'         => 'ASC',
+			),
+			'order'          => 'ASC',
 			'meta_query'     => array(
 				'relation' => 'OR',
 				array(

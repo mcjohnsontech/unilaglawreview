@@ -79,6 +79,32 @@ def check_php_regressions() -> None:
         if needle not in combined:
             fail(f"PHP contract missing: {label}")
 
+    functions_php = read(THEME / "functions.php")
+    if "'posts_per_page', 12" in functions_php:
+        fail("Archive regression: journal archives use a hard-coded page size")
+
+    author_helper = read(THEME / "inc/template-tags.php")
+    author_function = re.search(
+        r"function unilaglaw_get_articles_by_author\b.*?\n}\n",
+        author_helper,
+        flags=re.S,
+    )
+    if not author_function:
+        fail("Author archive contract missing: Article lookup helper")
+    elif "'posts_per_page' => -1" in author_function.group(0):
+        fail("Author archive regression: unbounded Article query")
+
+    author_template = read(
+        THEME / "template-parts/article-author/content-article-author.php"
+    )
+    for needle, label in {
+        "author_archive_page_size": "configured Author page size",
+        "paginate_links(": "Author pagination",
+        "aria-label=": "accessible Author pagination label",
+    }.items():
+        if needle not in author_helper + author_template:
+            fail(f"Author archive contract missing: {label}")
+
 
 def check_acf_pdf_fields() -> None:
     groups = []

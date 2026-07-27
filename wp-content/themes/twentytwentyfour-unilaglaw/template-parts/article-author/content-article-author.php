@@ -3,10 +3,8 @@
  * Template part for displaying a single article_author (contributor) profile.
  *
  * Shows the author's profile (name, institution, bio, photo, email) plus
- * every published Article whose "authors" field points back at them —
- * resolved via unilaglaw_get_articles_by_author(), a numeric meta_query
- * against the `authors` postmeta key (see that function's docblock for why
- * '=' / NUMERIC is correct rather than LIKE/serialized matching).
+ * every published Article whose "authors" field points back at them. The
+ * lookup supports both legacy scalar metadata and ordered co-author arrays.
  *
  * @package unilaglaw
  */
@@ -25,8 +23,11 @@ $photo_data  = unilaglaw_normalize_image( $photo, $author_name );
 $photo_url   = $photo_data['url'];
 $photo_alt   = $photo_data['alt'];
 
-$author_articles = unilaglaw_get_articles_by_author( $post_id );
-$article_count   = count( $author_articles );
+$author_page     = max( 1, absint( get_query_var( 'author_articles_page' ) ) );
+$articles_query  = unilaglaw_get_articles_by_author( $post_id, $author_page );
+$author_articles = $articles_query->posts;
+$article_count   = absint( $articles_query->found_posts );
+$article_offset  = ( $author_page - 1 ) * absint( $articles_query->get( 'posts_per_page' ) );
 ?>
 
 <!-- =================== CONTRIBUTOR PAGEHEAD =================== -->
@@ -87,7 +88,7 @@ $article_count   = count( $author_articles );
           if ( $a_issue )  $a_context[] = unilaglaw_format_journal_label( get_the_title( $a_issue ), 'issue', 'short' );
         ?>
           <a class="toc-row" href="<?php echo esc_url( get_permalink( $article ) ); ?>">
-            <div class="toc-num"><?php echo esc_html( sprintf( '%02d', $i + 1 ) ); ?></div>
+            <div class="toc-num"><?php echo esc_html( sprintf( '%02d', $article_offset + $i + 1 ) ); ?></div>
             <div>
               <div class="toc-cat"><?php echo esc_html( $a_label ); ?></div>
               <div class="toc-title"><?php echo esc_html( get_the_title( $article ) ); ?></div>
@@ -100,6 +101,27 @@ $article_count   = count( $author_articles );
           </a>
         <?php endforeach; ?>
       </div>
+      <?php
+      $pagination = paginate_links(
+        array(
+          'base'      => esc_url_raw(
+            add_query_arg( 'author_articles_page', '%#%', get_permalink( $post_id ) )
+          ),
+          'format'    => '',
+          'current'   => $author_page,
+          'total'     => max( 1, absint( $articles_query->max_num_pages ) ),
+          'mid_size'  => 1,
+          'prev_text' => __( 'Previous', 'unilaglaw' ),
+          'next_text' => __( 'Next', 'unilaglaw' ),
+          'type'      => 'list',
+        )
+      );
+      if ( $pagination ) :
+      ?>
+        <nav class="navigation pagination" aria-label="<?php esc_attr_e( 'Author articles', 'unilaglaw' ); ?>">
+          <?php echo wp_kses_post( $pagination ); ?>
+        </nav>
+      <?php endif; ?>
     <?php else : ?>
       <p style="color:var(--ink-4);font-family:var(--serif);font-size:19px;">
         <?php esc_html_e( 'No published articles are attributed to this contributor yet.', 'unilaglaw' ); ?>
