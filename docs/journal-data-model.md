@@ -45,7 +45,7 @@ Location: `post_type == article`
 | --- | --- | --- | --- |
 | `abstract` | Textarea | String | Plain editorial abstract |
 | `citation` | Textarea | String | Citation text |
-| `pdf_file` | File | URL, single | Currently not restricted to PDF in Local JSON |
+| `pdf_file` | File | Attachment ID, single | PDF-only Article download |
 | `page_count` | Number | Scalar | Total printed pages for citation metadata |
 | `keywords` | Text | String | Stored as one text value |
 | `publication_year` | Number | Scalar | Article publication year |
@@ -117,11 +117,11 @@ must use exact equality (`=`), never `LIKE`.
 
 File and image storage also differs from the configured ACF return value:
 
-- `Article.pdf_file` currently returns a URL through ACF.
+- `Article.pdf_file` and `Issue.pdf_file` return attachment IDs through ACF.
 - `Volume.cover_image` currently returns a URL through ACF.
 - `Author.profile_picture` currently returns an array through ACF.
 
-Future safety helpers should prefer attachment IDs internally where possible while
+PDF safety helpers use attachment IDs internally where possible while
 remaining compatible with legitimate existing records.
 
 ## Confirmed schema gaps and deprecated template assumptions

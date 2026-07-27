@@ -19,7 +19,8 @@ $pub_date       = get_the_date( 'F j, Y', $post_id );
 $editor_note    = trim( (string) get_the_content() );
 
 $submissions_page = get_page_by_path( 'submissions' );
-$pdf_url = function_exists( 'get_field' ) ? unilaglaw_get_pdf_file_url( get_field( 'pdf_file', $post_id ) ) : '';
+$pdf_file = function_exists( 'get_field' ) ? get_field( 'pdf_file', $post_id ) : null;
+$pdf      = $pdf_file ? unilaglaw_get_pdf_file( $pdf_file ) : null;
 
 // Separate lead article from the rest, and split by type.
 $lead_article  = ! empty( $issue_articles ) ? $issue_articles[0] : null;
@@ -57,8 +58,10 @@ $eyebrow_text = implode( ' · ', $eyebrow_parts );
         <?php if ( $lead_article ) : ?>
           <a class="btn accent" href="<?php echo esc_url( get_permalink( $lead_article ) ); ?>"><?php esc_html_e( 'Start reading →', 'unilaglaw' ); ?></a>
         <?php endif; ?>
-        <?php if ( $pdf_url ) : ?>
-          <a class="btn ghost" href="<?php echo esc_url( $pdf_url ); ?>"><?php esc_html_e( 'Download issue (PDF)', 'unilaglaw' ); ?></a>
+        <?php if ( $pdf ) : ?>
+          <a class="btn ghost" href="<?php echo esc_url( $pdf['url'] ); ?>" download="<?php echo esc_attr( $pdf['filename'] ); ?>"><?php esc_html_e( 'Download issue (PDF)', 'unilaglaw' ); ?></a>
+        <?php elseif ( $pdf_file && current_user_can( 'edit_post', $post_id ) ) : ?>
+          <p class="issue-pdf-warning" role="status"><?php esc_html_e( 'Editorial notice: the full-Issue file is not a valid PDF attachment or approved PDF URL.', 'unilaglaw' ); ?></p>
         <?php endif; ?>
       </div>
     </div>

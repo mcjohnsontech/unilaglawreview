@@ -50,7 +50,7 @@
             "name": "pdf_file",
             "aria-label": "",
             "type": "file",
-            "instructions": "",
+            "instructions": "Upload the publication-ready Article PDF.",
             "required": 0,
             "conditional_logic": 0,
             "wrapper": {
@@ -58,11 +58,11 @@
                 "class": "",
                 "id": ""
             },
-            "return_format": "url",
+            "return_format": "id",
             "library": "all",
             "min_size": "",
             "max_size": "",
-            "mime_types": "",
+            "mime_types": "pdf",
             "allow_in_bindings": 0
         },
         {

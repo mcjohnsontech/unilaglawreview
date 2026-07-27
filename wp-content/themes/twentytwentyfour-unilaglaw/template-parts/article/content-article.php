@@ -22,7 +22,7 @@ $citation   = function_exists( 'get_field' ) ? get_field( 'citation',       $pos
 $abstract   = function_exists( 'get_field' ) ? get_field( 'abstract',       $post_id ) : '';
 $keywords   = function_exists( 'get_field' ) ? unilaglaw_get_article_keywords( get_field( 'keywords', $post_id ) ) : array();
 $pdf_file   = function_exists( 'get_field' ) ? get_field( 'pdf_file',       $post_id ) : null;
-$pdf_url    = $pdf_file ? unilaglaw_get_pdf_file_url( $pdf_file ) : '';
+$pdf        = $pdf_file ? unilaglaw_get_pdf_file( $pdf_file ) : null;
 $pub_date   = get_the_date( 'j F Y', $post_id );
 $vol_label  = $volume ? unilaglaw_format_journal_label( get_the_title( $volume ), 'volume', 'bare' ) : '';
 $art_cat    = unilaglaw_get_article_type( $post_id );
@@ -159,8 +159,10 @@ if ( $issue ) {
     <div class="side-block">
       <h5><?php esc_html_e( 'Article tools', 'unilaglaw' ); ?></h5>
       <ul>
-        <?php if ( $pdf_url ) : ?>
-          <li><a href="<?php echo esc_url( $pdf_url ); ?>"><?php esc_html_e( 'Download PDF →', 'unilaglaw' ); ?></a></li>
+        <?php if ( $pdf ) : ?>
+          <li><a href="<?php echo esc_url( $pdf['url'] ); ?>" download="<?php echo esc_attr( $pdf['filename'] ); ?>"><?php esc_html_e( 'Download PDF →', 'unilaglaw' ); ?></a></li>
+        <?php elseif ( $pdf_file && current_user_can( 'edit_post', $post_id ) ) : ?>
+          <li><span class="article-pdf-warning"><?php esc_html_e( 'Editorial notice: the Article PDF is not a valid PDF attachment or approved PDF URL.', 'unilaglaw' ); ?></span></li>
         <?php endif; ?>
         <?php if ( $citation ) : ?>
           <li><button type="button" class="article-tool-button" data-copy-citation="<?php echo esc_attr( $citation ); ?>" data-success-message="<?php esc_attr_e( 'Citation copied.', 'unilaglaw' ); ?>" data-error-message="<?php esc_attr_e( 'Citation could not be copied. Please select and copy it manually.', 'unilaglaw' ); ?>"><?php esc_html_e( 'Copy citation →', 'unilaglaw' ); ?></button></li>
