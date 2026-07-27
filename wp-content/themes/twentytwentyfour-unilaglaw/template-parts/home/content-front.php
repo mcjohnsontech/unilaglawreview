@@ -16,12 +16,7 @@ $volume         = $current_issue ? unilaglaw_get_acf_post_object( 'related_volum
 $issue_articles = $current_issue ? unilaglaw_get_issue_articles( $current_issue->ID ) : array();
 
 $lead_article = ! empty( $issue_articles ) ? $issue_articles[0] : null;
-if ( ! $lead_article ) {
-	$recent       = unilaglaw_get_recent_articles( 1 );
-	$lead_article = ! empty( $recent ) ? $recent[0] : null;
-}
-
-$toc_articles = ! empty( $issue_articles ) ? $issue_articles : unilaglaw_get_recent_articles( 7 );
+$toc_articles = $issue_articles;
 
 $current_year    = gmdate( 'Y' );
 $issue_year      = $current_issue ? get_the_date( 'Y', $current_issue ) : $current_year;
@@ -188,14 +183,10 @@ if ( $front_page_id ) {
       </div>
       <div>
         <div class="imgslot" data-label="<?php esc_attr_e( 'Editorial illustration · 4:5', 'unilaglaw' ); ?>" style="aspect-ratio:4/5;"><?php echo $la_thumb; ?></div>
-        <div style="display:grid;grid-template-columns:repeat(3,1fr);margin-top:22px;border-top:1px solid var(--rule);">
+        <div style="display:grid;grid-template-columns:repeat(2,1fr);margin-top:22px;border-top:1px solid var(--rule);">
           <div style="padding:18px 0;border-right:1px solid var(--rule);">
             <div style="font-family:var(--serif);font-size:36px;line-height:1;color:var(--ink);"><?php echo $la_pages ? esc_html( $la_pages ) : '&mdash;'; ?></div>
             <div style="font-family:var(--mono);font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-4);margin-top:6px;"><?php esc_html_e( 'Pages', 'unilaglaw' ); ?></div>
-          </div>
-          <div style="padding:18px;border-right:1px solid var(--rule);">
-            <div style="font-family:var(--serif);font-size:36px;line-height:1;color:var(--ink);"><?php echo $la_footnotes ? esc_html( $la_footnotes ) : '&mdash;'; ?></div>
-            <div style="font-family:var(--mono);font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-4);margin-top:6px;"><?php esc_html_e( 'Footnotes', 'unilaglaw' ); ?></div>
           </div>
           <div style="padding:18px;">
             <div style="font-family:var(--serif);font-size:36px;line-height:1;color:var(--ink);">~<?php echo esc_html( $la_readtime ); ?><span style="font-size:18px;color:var(--ink-4);"> min</span></div>

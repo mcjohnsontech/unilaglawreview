@@ -581,7 +581,7 @@ function unilaglaw_get_issue_articles( $issue_id ) {
 		return array();
 	}
 
-	return get_posts(
+	$articles = get_posts(
 		array(
 			'post_type'      => 'article',
 			'posts_per_page' => -1,
@@ -602,6 +602,70 @@ function unilaglaw_get_issue_articles( $issue_id ) {
 			),
 		)
 	);
+
+	$lead_article = unilaglaw_get_configured_issue_lead_article( $issue_id );
+	if ( ! $lead_article ) {
+		return $articles;
+	}
+
+	foreach ( $articles as $index => $article ) {
+		if ( $article->ID === $lead_article->ID ) {
+			unset( $articles[ $index ] );
+			break;
+		}
+	}
+
+	array_unshift( $articles, $lead_article );
+
+	return array_values( $articles );
+}
+
+/**
+ * Return the configured lead Article when it is valid for an Issue.
+ *
+ * The selected post must be a published Article whose scalar `issue` metadata
+ * points to the supplied Issue. Invalid selections are never repaired here.
+ *
+ * @param int $issue_id Issue post ID.
+ * @return WP_Post|null
+ */
+function unilaglaw_get_configured_issue_lead_article( $issue_id ) {
+	$issue_id = absint( $issue_id );
+	if ( ! $issue_id || 'issue' !== get_post_type( $issue_id ) ) {
+		return null;
+	}
+
+	$lead_id = absint( get_post_meta( $issue_id, 'lead_article', true ) );
+	if ( ! $lead_id ) {
+		return null;
+	}
+
+	$lead = get_post( $lead_id );
+	if (
+		! $lead
+		|| 'article' !== $lead->post_type
+		|| 'publish' !== $lead->post_status
+		|| $issue_id !== absint( get_post_meta( $lead->ID, 'issue', true ) )
+	) {
+		return null;
+	}
+
+	return $lead;
+}
+
+/**
+ * Return the valid configured lead or the first Article in editorial order.
+ *
+ * Fallback ordering is menu_order, publication date, then post ID, all
+ * ascending. The fallback does not update the saved lead_article field.
+ *
+ * @param int $issue_id Issue post ID.
+ * @return WP_Post|null
+ */
+function unilaglaw_get_issue_lead_article( $issue_id ) {
+	$articles = unilaglaw_get_issue_articles( $issue_id );
+
+	return ! empty( $articles ) ? $articles[0] : null;
 }
 
 /**
@@ -750,18 +814,37 @@ function unilaglaw_get_volume_articles( $volume_id ) {
 }
 
 /**
- * Return the latest published issue.
+ * Return the explicitly configured current Issue with a safe fallback.
+ *
+ * Resolution order:
+ * 1. The published Issue selected in Journal Settings.
+ * 2. The latest published Issue by publication date and ID.
+ * 3. null when no published Issue exists.
+ *
+ * Invalid saved values are not overwritten during fallback.
  *
  * @return WP_Post|null
  */
 function unilaglaw_get_current_issue() {
+	$configured_id = absint( unilaglaw_get_setting( 'current_issue_id', 0 ) );
+	if ( $configured_id ) {
+		$configured = get_post( $configured_id );
+		if ( $configured && 'issue' === $configured->post_type && 'publish' === $configured->post_status ) {
+			return $configured;
+		}
+	}
+
 	$issues = get_posts(
 		array(
 			'post_type'      => 'issue',
 			'posts_per_page' => 1,
 			'post_status'    => 'publish',
-			'orderby'        => 'date',
+			'orderby'        => array(
+				'date' => 'DESC',
+				'ID'   => 'DESC',
+			),
 			'order'          => 'DESC',
+			'no_found_rows'  => true,
 		)
 	);
 

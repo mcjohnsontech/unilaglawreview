@@ -309,7 +309,7 @@ add_action( 'admin_init', 'unilaglaw_register_journal_settings' );
  */
 function unilaglaw_get_setting_descriptions() {
 	return array(
-		'current_issue_id'           => __( 'Select the published Issue promoted by the homepage and navigation. A safe fallback will be added in the editorial-controls phase.', 'unilaglaw' ),
+		'current_issue_id'           => __( 'Select the published Issue promoted by the homepage and navigation. If it becomes unavailable, the latest published Issue is shown without changing this saved selection.', 'unilaglaw' ),
 		'submission_form_id'         => __( 'Positive Forminator form ID. The compatibility default is 91 until an administrator saves another value.', 'unilaglaw' ),
 		'show_public_author_emails'  => __( 'When enabled, Author contact links may be public. Public addresses can still be harvested.', 'unilaglaw' ),
 		'establishment_year'         => __( 'Four-digit year used in journal identity and archive context. Leave empty when unknown.', 'unilaglaw' ),
@@ -515,7 +515,7 @@ function unilaglaw_render_settings_status_summary() {
 	$r2_host = unilaglaw_get_setting( 'r2_public_host', '' );
 
 	$rows = array(
-		__( 'Current Issue', 'unilaglaw' ) => $issue && 'issue' === $issue->post_type
+		__( 'Current Issue', 'unilaglaw' ) => $issue && 'issue' === $issue->post_type && 'publish' === $issue->post_status
 			? get_the_title( $issue )
 			: __( 'Not configured', 'unilaglaw' ),
 		__( 'Submission form', 'unilaglaw' ) => $form_available
