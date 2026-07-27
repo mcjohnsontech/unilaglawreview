@@ -40,14 +40,26 @@ function unilaglaw_enqueue_styles() {
 add_action( 'wp_enqueue_scripts', 'unilaglaw_enqueue_styles' );
 
 /**
- * Enqueue Google Fonts for the design system.
+ * Optionally enqueue externally hosted fonts.
  *
  * @since 1.1.0
  */
 function unilaglaw_enqueue_fonts() {
+	if ( ! apply_filters( 'unilaglaw_enable_external_fonts', false ) ) {
+		return;
+	}
+
+	$font_url = (string) apply_filters(
+		'unilaglaw_external_fonts_url',
+		'https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,300..700;1,8..60,300..700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap'
+	);
+	if ( ! $font_url ) {
+		return;
+	}
+
 	wp_enqueue_style(
 		'unilaglaw-fonts',
-		'https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,300..700;1,8..60,300..700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap',
+		esc_url_raw( $font_url ),
 		array(),
 		null
 	);
@@ -98,6 +110,22 @@ function unilaglaw_load_textdomain() {
 	);
 }
 add_action( 'after_setup_theme', 'unilaglaw_load_textdomain' );
+
+/**
+ * Enable WordPress-managed journal branding.
+ */
+function unilaglaw_setup_theme_support() {
+	add_theme_support(
+		'custom-logo',
+		array(
+			'height'      => 160,
+			'width'       => 160,
+			'flex-height' => true,
+			'flex-width'  => true,
+		)
+	);
+}
+add_action( 'after_setup_theme', 'unilaglaw_setup_theme_support' );
 
 /**
  * Expose a non-sensitive release marker for deployment verification.

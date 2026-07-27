@@ -5,25 +5,26 @@ is no native or fallback HTML form in the theme.
 
 ## Configuration
 
-The default form is ID `91`, rendered as:
+An administrator can change the form without editing code:
 
-```text
-[forminator_form id="91"]
-```
+1. Open **Settings → Journal Settings**.
+2. Enter the positive Forminator form ID under **Submission Form ID**.
+3. Save the settings.
+4. Open the public Submissions page and complete a test submission.
 
-To use a different form in another environment, define the following in
-`wp-config.php`:
+Form ID `91` is retained only as a compatibility fallback when the structured
+Journal Settings option has never contained a Submission Form ID. Once the
+field has been saved, its value is respected. Integrations may use the
+`unilaglaw_forminator_form_id` filter as an advanced runtime override.
 
-```php
-define( 'UNILAGLAW_FORMINATOR_FORM_ID', 91 );
-```
-
-The `unilaglaw_forminator_form_id` filter may also override the ID.
+Changing the setting does not move or alter submissions. Forminator continues
+to own all form fields and submitted data.
 
 When Forminator is inactive, the form does not exist, or the shortcode returns no
 form:
 
-- administrators see a warning naming the configured form ID;
+- authorized journal administrators see a warning naming the configured form
+  ID and a direct link to Journal Settings;
 - public visitors see an honest temporary-unavailability message;
 - no form that merely looks functional is displayed.
 

@@ -105,6 +105,33 @@ def check_php_regressions() -> None:
         if needle not in author_helper + author_template:
             fail(f"Author archive contract missing: {label}")
 
+    submissions = read(THEME / "inc/submissions.php")
+    if "UNILAGLAW_FORMINATOR_FORM_ID" in submissions:
+        fail("Submission regression: wp-config constant controls the form ID")
+    for needle, label in {
+        "submission_form_id": "Journal Settings form ID",
+        "unilaglaw_forminator_form_id": "advanced form ID filter",
+        "unilaglaw_get_journal_settings_url": "actionable settings link",
+        "shortcode_exists( 'forminator_form' )": "Forminator availability check",
+    }.items():
+        if needle not in submissions:
+            fail(f"Submission contract missing: {label}")
+
+    header = read(THEME / "header.php")
+    if "Est. 1968" in header or "Faculty of Law, University of Lagos" in header:
+        fail("Identity regression: hard-coded institutional subtitle in header.php")
+
+    functions_php = read(THEME / "functions.php")
+    for needle, label in {
+        "add_theme_support(": "Custom Logo theme support",
+        "'custom-logo'": "Custom Logo declaration",
+        "unilaglaw_enable_external_fonts": "opt-in external font filter",
+    }.items():
+        if needle not in functions_php:
+            fail(f"Theme identity contract missing: {label}")
+    if "apply_filters( 'unilaglaw_enable_external_fonts', false )" not in functions_php:
+        fail("Font privacy regression: external fonts are not disabled by default")
+
 
 def check_acf_pdf_fields() -> None:
     groups = []

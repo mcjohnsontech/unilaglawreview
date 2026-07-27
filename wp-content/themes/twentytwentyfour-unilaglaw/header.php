@@ -17,6 +17,9 @@ $_ulr_archive_url      = get_post_type_archive_link( 'volume' )
 $_ulr_current_issue_url = $_ulr_current_issue
 	? get_permalink( $_ulr_current_issue )
 	: get_post_type_archive_link( 'issue' );
+$_ulr_site_name          = trim( (string) get_bloginfo( 'name' ) );
+$_ulr_identity_line      = unilaglaw_get_journal_identity_line();
+$_ulr_custom_logo_id     = absint( get_theme_mod( 'custom_logo', 0 ) );
 
 // Active-nav detection.
 $_ulr_is_home    = is_front_page();
@@ -39,10 +42,14 @@ $_ulr_is_submit  = ( $_ulr_submissions_page && is_page( $_ulr_submissions_page->
 <header class="mast">
   <div class="mast-inner">
     <a class="brand" href="<?php echo esc_url( home_url( '/' ) ); ?>">
-      <span class="brand-mark"><span>U</span></span>
+      <?php if ( $_ulr_custom_logo_id ) : ?>
+        <span class="brand-mark brand-mark--custom"><?php echo wp_get_attachment_image( $_ulr_custom_logo_id, 'thumbnail', false, array( 'class' => 'custom-logo', 'alt' => '' ) ); ?></span>
+      <?php else : ?>
+        <span class="brand-mark" aria-hidden="true"><span>U</span></span>
+      <?php endif; ?>
       <span class="brand-text">
-        <span class="brand-title"><?php echo esc_html( get_bloginfo( 'name' ) ?: 'UNILAG Law Review' ); ?></span>
-        <span class="brand-sub"><?php esc_html_e( 'Est. 1968 · Faculty of Law, University of Lagos', 'unilaglaw' ); ?></span>
+        <span class="brand-title"><?php echo esc_html( $_ulr_site_name ?: __( 'Journal', 'unilaglaw' ) ); ?></span>
+        <?php if ( $_ulr_identity_line ) : ?><span class="brand-sub"><?php echo esc_html( $_ulr_identity_line ); ?></span><?php endif; ?>
       </span>
     </a>
     <button class="mast-menu-toggle" type="button" aria-expanded="false" aria-controls="mast-navigation">

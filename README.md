@@ -21,7 +21,11 @@ part of this repository.
 - PHP 7.4 or later
 - Twenty Twenty-Four parent theme
 - Advanced Custom Fields
-- Forminator form 91 for submissions
+- Forminator for online submissions
+
+Administrators select the active Forminator form and journal identity values
+under **Settings → Journal Settings**. Form ID 91 is a legacy fallback only
+until that structured setting is saved.
 
 ## Quality checks
 

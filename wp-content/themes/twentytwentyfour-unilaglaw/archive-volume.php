@@ -27,6 +27,8 @@ foreach ( $issues_by_volume as $volume_issues ) {
 $article_counts = unilaglaw_get_article_counts_by_issue( $page_issue_ids );
 $volume_count   = isset( $volume_post_counts->publish ) ? (int) $volume_post_counts->publish : 0;
 $article_count  = isset( $article_post_counts->publish ) ? (int) $article_post_counts->publish : 0;
+$establishment_year = absint( unilaglaw_get_setting( 'establishment_year', 0 ) );
+$show_year_count     = $establishment_year && $establishment_year <= absint( gmdate( 'Y' ) );
 
 // Group only the current archive page by decade.
 $decades = array();
@@ -47,10 +49,10 @@ krsort( $decades ); // Most recent decade first.
   <div class="wrap" style="display:grid;grid-template-columns:1.4fr 1fr;gap:56px;align-items:end;">
     <div>
       <div class="eyebrow" style="margin-bottom:22px;"><span class="dot"></span><?php esc_html_e( 'Archive · All volumes', 'unilaglaw' ); ?></div>
-      <h1><?php echo wp_kses( __( 'Fifty-eight years.<br><em>Every volume.</em>', 'unilaglaw' ), array( 'br' => array(), 'em' => array() ) ); ?></h1>
-      <p class="lead" style="margin-top:22px;max-width:60ch;"><?php esc_html_e( 'Every article, case note and book review published by the UNILAG Law Review since 1968 — fully searchable, open access from Volume 24 (2018) onwards.', 'unilaglaw' ); ?></p>
+      <h1><?php echo wp_kses( __( 'The journal archive.<br><em>Every volume.</em>', 'unilaglaw' ), array( 'br' => array(), 'em' => array() ) ); ?></h1>
+      <p class="lead" style="margin-top:22px;max-width:60ch;"><?php esc_html_e( 'Browse the journal’s published volumes, issues, articles, case notes and book reviews.', 'unilaglaw' ); ?></p>
     </div>
-    <div style="display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--rule);background:var(--paper);">
+    <div style="display:grid;grid-template-columns:repeat(<?php echo $show_year_count ? '3' : '2'; ?>,1fr);border:1px solid var(--rule);background:var(--paper);">
       <div style="padding:22px;border-right:1px solid var(--rule);">
         <div style="font-family:var(--serif);font-size:44px;line-height:1;color:var(--ink);"><?php echo esc_html( $volume_count ); ?></div>
         <div style="font-family:var(--mono);font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-4);margin-top:8px;"><?php esc_html_e( 'Volumes', 'unilaglaw' ); ?></div>
@@ -59,10 +61,12 @@ krsort( $decades ); // Most recent decade first.
         <div style="font-family:var(--serif);font-size:44px;line-height:1;color:var(--ink);"><?php echo esc_html( $article_count ); ?></div>
         <div style="font-family:var(--mono);font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-4);margin-top:8px;"><?php esc_html_e( 'Articles', 'unilaglaw' ); ?></div>
       </div>
-      <div style="padding:22px;">
-        <div style="font-family:var(--serif);font-size:44px;line-height:1;color:var(--ink);"><?php echo esc_html( gmdate( 'Y' ) - 1968 ); ?></div>
-        <div style="font-family:var(--mono);font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-4);margin-top:8px;"><?php esc_html_e( 'Years', 'unilaglaw' ); ?></div>
-      </div>
+      <?php if ( $show_year_count ) : ?>
+        <div style="padding:22px;">
+          <div style="font-family:var(--serif);font-size:44px;line-height:1;color:var(--ink);"><?php echo esc_html( absint( gmdate( 'Y' ) ) - $establishment_year + 1 ); ?></div>
+          <div style="font-family:var(--mono);font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-4);margin-top:8px;"><?php esc_html_e( 'Publication years', 'unilaglaw' ); ?></div>
+        </div>
+      <?php endif; ?>
     </div>
   </div>
 </section>
@@ -173,7 +177,7 @@ krsort( $decades ); // Most recent decade first.
       <!-- No volumes in DB yet — show the informational placeholder from the design. -->
       <div class="decade-row">
         <div class="decade-label">
-          <div class="num">1968<br>– <?php echo esc_html( gmdate( 'Y' ) ); ?></div>
+          <?php if ( $establishment_year ) : ?><div class="num"><?php echo esc_html( $establishment_year ); ?><br>– <?php echo esc_html( gmdate( 'Y' ) ); ?></div><?php endif; ?>
           <div class="lbl"><?php esc_html_e( 'Foundational decades', 'unilaglaw' ); ?></div>
         </div>
         <div>

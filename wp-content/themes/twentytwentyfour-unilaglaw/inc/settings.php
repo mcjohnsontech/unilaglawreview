@@ -103,6 +103,55 @@ function unilaglaw_get_setting( $key, $default = null ) {
 }
 
 /**
+ * Return a configured identity value with a WordPress option fallback.
+ *
+ * @param string $key                Journal setting key.
+ * @param string $wordpress_fallback WordPress option or bloginfo field.
+ * @return string
+ */
+function unilaglaw_get_identity_setting( $key, $wordpress_fallback = '' ) {
+	$saved = get_option( 'unilaglaw_settings', array() );
+	$value = is_array( $saved ) && array_key_exists( $key, $saved )
+		? trim( (string) $saved[ $key ] )
+		: '';
+
+	if ( '' !== $value ) {
+		return $value;
+	}
+
+	if ( 'description' === $wordpress_fallback || 'name' === $wordpress_fallback ) {
+		return trim( (string) get_bloginfo( $wordpress_fallback ) );
+	}
+
+	return trim( (string) get_option( $wordpress_fallback, '' ) );
+}
+
+/**
+ * Return the compact identity line used by the masthead and footer.
+ *
+ * @return string
+ */
+function unilaglaw_get_journal_identity_line() {
+	$parts = array();
+	$year  = absint( unilaglaw_get_setting( 'establishment_year', 0 ) );
+
+	if ( $year ) {
+		$parts[] = sprintf(
+			/* translators: %d: journal establishment year. */
+			__( 'Est. %d', 'unilaglaw' ),
+			$year
+		);
+	}
+
+	$subtitle = unilaglaw_get_identity_setting( 'institution_subtitle', 'description' );
+	if ( $subtitle ) {
+		$parts[] = $subtitle;
+	}
+
+	return implode( ' · ', $parts );
+}
+
+/**
  * Normalize a hostname or return an empty string.
  *
  * @param mixed $value Raw hostname or URL.
@@ -339,7 +388,7 @@ function unilaglaw_render_identity_section() {
 
 /** Render archive section text. */
 function unilaglaw_render_archive_section() {
-	echo '<p>' . esc_html__( 'These values will be connected to public queries in the archive pagination phase.', 'unilaglaw' ) . '</p>';
+	echo '<p>' . esc_html__( 'These values control the number of published records shown on each public archive page.', 'unilaglaw' ) . '</p>';
 }
 
 /** Render file section text. */

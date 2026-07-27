@@ -12,17 +12,18 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Return the configured Forminator form ID.
  *
- * Define UNILAGLAW_FORMINATOR_FORM_ID in wp-config.php to override the default,
- * or use the unilaglaw_forminator_form_id filter.
+ * The saved Journal Setting takes precedence. Form ID 91 remains only as a
+ * compatibility fallback until the setting has been saved at least once.
  *
  * @return int
  */
 function unilaglaw_get_forminator_form_id() {
-	$form_id = defined( 'UNILAGLAW_FORMINATOR_FORM_ID' )
-		? (int) UNILAGLAW_FORMINATOR_FORM_ID
+	$saved = get_option( 'unilaglaw_settings', array() );
+	$form_id = is_array( $saved ) && array_key_exists( 'submission_form_id', $saved )
+		? absint( $saved['submission_form_id'] )
 		: 91;
 
-	return (int) apply_filters( 'unilaglaw_forminator_form_id', $form_id );
+	return absint( apply_filters( 'unilaglaw_forminator_form_id', $form_id ) );
 }
 
 /**
@@ -44,17 +45,21 @@ function unilaglaw_render_submission_form() {
 		}
 	}
 
-	if ( current_user_can( 'manage_options' ) ) {
+	if ( current_user_can( unilaglaw_get_settings_capability() ) ) {
 		printf(
-			'<div class="ulr-admin-warning" role="status"><strong>%1$s</strong> %2$s</div>',
+			'<div class="ulr-admin-warning" role="status"><strong>%1$s</strong> %2$s <a href="%3$s">%4$s</a></div>',
 			esc_html__( 'Submission form unavailable.', 'unilaglaw' ),
 			esc_html(
-				sprintf(
+				$form_id
+				? sprintf(
 					/* translators: %d: Forminator form ID. */
 					__( 'Confirm that Forminator is active and form ID %d exists.', 'unilaglaw' ),
 					$form_id
 				)
-			)
+				: __( 'Choose a Forminator form ID.', 'unilaglaw' )
+			),
+			esc_url( unilaglaw_get_journal_settings_url() ),
+			esc_html__( 'Open Journal Settings', 'unilaglaw' )
 		);
 		return;
 	}

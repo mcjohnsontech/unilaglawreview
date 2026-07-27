@@ -39,8 +39,8 @@ post-deployment acceptance checklist in `docs/quality-and-deployment.md`.
 
 1. **Deployment is external to GitHub.** Deploy the reviewed theme to EasyWP,
    purge caches, and run the release verifier.
-2. **Forminator depends on production data.** Confirm form ID 91 exists and
-   complete one controlled submission test.
+2. **Forminator depends on production data.** Confirm the form selected in
+   Journal Settings exists and complete one controlled submission test.
 3. **R2 depends on media-offload configuration.** Keep credentials outside the
    theme and test both local and offloaded PDFs.
 4. **Shared-hosting latency is variable.** Investigate repeated timeouts with

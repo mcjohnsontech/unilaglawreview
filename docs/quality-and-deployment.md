@@ -62,7 +62,7 @@ Complete these read-only/manual checks after deployment:
 5. Test print and citation-copy actions on an Article.
 6. Download one local Article PDF and one full-Issue PDF.
 7. Download one R2-offloaded PDF and confirm its MIME type and filename.
-8. Submit Forminator form 91 with a test submission, then remove the test record.
+8. Submit the Forminator form selected in Journal Settings, then remove the test record.
 9. Confirm administrators see configuration warnings that visitors do not.
 10. Purge EasyWP/CDN caches and repeat the public release verification.
 
