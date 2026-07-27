@@ -28,19 +28,90 @@ Requires PHP: 7.4
  * Add custom styles below.
  */
 :root {
-color-scheme: light;
---unilaglaw-body-bg: #ffffff;
---unilaglaw-panel-bg: #ffffff;
---unilaglaw-border: #d6d3d1;
---unilaglaw-text: #111827;
---unilaglaw-muted: #52525b;
---unilaglaw-accent: #0f172a;
---unilaglaw-accent-soft: #ffffff;
+  color-scheme: light;
+
+  /* Brand colours derived from the approved logo. */
+  --color-brand-700: #0c2e4d;
+  --color-brand-600: #154884;
+  --color-brand-100: #e8f0f8;
+  --color-gold-500: #b08a3e;
+
+  /* Editorial neutrals. */
+  --color-ink-900: #14181f;
+  --color-ink-700: #2a313b;
+  --color-ink-600: #525a66;
+  --color-ink-400: #7d828c;
+  --color-ink-300: #9aa0a8;
+  --color-footer-text: #c5c8cf;
+  --color-border-strong: #d8d4cc;
+  --color-border-soft: #ebe7df;
+  --color-paper: #f4f1ea;
+  --color-paper-deep: #ede9df;
+  --color-surface: #ffffff;
+
+  /* Typography. */
+  --font-serif: "Source Serif 4", "Source Serif Pro", Georgia, "Times New Roman", serif;
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+  --font-mono: "JetBrains Mono", "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --text-label: 0.6875rem;
+  --tracking-label: 0.18em;
+  --leading-body: 1.65;
+
+  /* Spacing and layout. */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4rem;
+  --layout-gutter: clamp(1.25rem, 4vw, 3.5rem);
+  --layout-wide: 82.5rem;
+  --layout-reading: 47.5rem;
+
+  /* Shared component treatment. */
+  --border-width: 1px;
+  --radius-sm: 0.35rem;
+  --shadow-card: 0 16px 40px rgba(12, 46, 77, 0.07);
+  --transition-fast: 150ms ease;
+  --transition-standard: 200ms ease;
+
+  /* Compatibility aliases used by the journal components. */
+  --ink: var(--color-ink-900);
+  --ink-2: var(--color-ink-700);
+  --ink-3: var(--color-ink-600);
+  --ink-4: var(--color-ink-400);
+  --rule: var(--color-border-strong);
+  --rule-2: var(--color-border-soft);
+  --paper: var(--color-paper);
+  --paper-2: var(--color-paper-deep);
+  --card: var(--color-surface);
+  --accent: var(--color-brand-600);
+  --accent-2: var(--color-brand-700);
+  --gold: var(--color-gold-500);
+  --serif: var(--font-serif);
+  --sans: var(--font-sans);
+  --mono: var(--font-mono);
+  --gutter: var(--layout-gutter);
+  --max: var(--layout-wide);
+
+  /* Legacy aliases for the earlier Article/archive components. */
+  --unilaglaw-body-bg: var(--color-paper);
+  --unilaglaw-panel-bg: var(--color-surface);
+  --unilaglaw-border: var(--color-border-strong);
+  --unilaglaw-text: var(--color-ink-900);
+  --unilaglaw-muted: var(--color-ink-600);
+  --unilaglaw-accent: var(--color-brand-600);
+  --unilaglaw-accent-soft: var(--color-brand-100);
 }
 
 body {
-background-color: var( --unilaglaw-body-bg );
+background: var( --unilaglaw-body-bg );
 color: var( --unilaglaw-text );
+font-family: var( --font-sans );
+-webkit-font-smoothing: antialiased;
+text-rendering: optimizeLegibility;
 }
 
 .single-article-page {
@@ -52,7 +123,7 @@ padding: 2rem 1.25rem 4rem;
 .article-entry {
 background: var( --unilaglaw-panel-bg );
 border: 1px solid var( --unilaglaw-border );
-box-shadow: 0 16px 40px rgba( 15, 23, 42, 0.07 );
+box-shadow: var( --shadow-card );
 padding: 2rem;
 }
 
@@ -153,12 +224,12 @@ background: var( --unilaglaw-accent );
 color: #ffffff;
 text-decoration: none;
 font-weight: 600;
-border-radius: 0.35rem;
+border-radius: var( --radius-sm );
 }
 
 .article-download-link:hover,
 .article-download-link:focus {
-background: #111827;
+background: var( --color-brand-700 );
 }
 
 .article-keywords ul {
@@ -316,7 +387,7 @@ color: var( --unilaglaw-accent );
 .volume-entry {
 background: var( --unilaglaw-panel-bg );
 border: 1px solid var( --unilaglaw-border );
-box-shadow: 0 16px 40px rgba( 15, 23, 42, 0.07 );
+box-shadow: var( --shadow-card );
 padding: 2rem;
 }
 
@@ -638,36 +709,8 @@ font-size: 2.25rem;
 }
 
 /* =================================================================
-   Design System v2 — UNILAG Law Review
-   Ported from design handoff (index.html / styles.css)
+   Journal components
    ================================================================= */
-
-:root {
-  --ink:        #14181f;
-  --ink-2:      #2a313b;
-  --ink-3:      #525a66;
-  --ink-4:      #8a8f99;
-  --rule:       #d8d4cc;
-  --rule-2:     #ebe7df;
-  --paper:      #f4f1ea;
-  --paper-2:    #ede9df;
-  --card:       #ffffff;
-  --accent:     #144686;
-  --accent-2:   #0f3566;
-  --gold:       #b08a3e;
-  --serif:      "Source Serif 4", "Source Serif Pro", Georgia, "Times New Roman", serif;
-  --sans:       "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
-  --mono:       "JetBrains Mono", "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
-  --gutter:     clamp(20px, 4vw, 56px);
-  --max:        1320px;
-}
-
-body {
-  background: var(--paper);
-  font-family: var(--sans);
-  -webkit-font-smoothing: antialiased;
-  text-rendering: optimizeLegibility;
-}
 
 /* Suppress block-theme header/footer on the front page — our
    template part renders its own masthead, topbar, and footer. */
@@ -759,9 +802,9 @@ body.front-page footer.wp-block-template-part {
   text-decoration: none;
   line-height: 1;
 }
-.btn:hover { background: var(--accent); border-color: var(--accent); color: #fff; text-decoration: none; }
+.btn:hover { background: var(--accent); border-color: var(--accent); color: var(--color-surface); text-decoration: none; }
 .btn.ghost { background: transparent; color: var(--ink); }
-.btn.ghost:hover { background: var(--ink); color: #fff; }
+.btn.ghost:hover { background: var(--ink); color: var(--color-surface); }
 .btn.accent { background: var(--accent); border-color: var(--accent); }
 .btn.accent:hover { background: var(--accent-2); border-color: var(--accent-2); }
 
@@ -793,7 +836,7 @@ body.front-page footer.wp-block-template-part {
   background: var(--paper);
 }
 .badge .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
-.badge.solid { background: var(--ink); color: #fff; border-color: var(--ink); }
+.badge.solid { background: var(--ink); color: var(--color-surface); border-color: var(--ink); }
 
 /* ---------- Masthead ---------- */
 .mast {
@@ -831,7 +874,7 @@ body.front-page footer.wp-block-template-part {
   width: 20px;
   height: 2px;
   background: currentColor;
-  transition: transform 0.2s ease, opacity 0.2s ease;
+  transition: transform var(--transition-standard), opacity var(--transition-standard);
 }
 .mast-menu-toggle__icon {
   position: relative;
@@ -920,14 +963,14 @@ body.front-page footer.wp-block-template-part {
   font-weight: 500;
   font-size: 13px;
   background: var(--ink);
-  color: #fff;
+  color: var(--color-surface);
   padding: 10px 18px;
   display: inline-flex;
   align-items: center;
   gap: 8px;
   text-decoration: none;
 }
-.mast-nav .nav-cta:hover { background: var(--accent); color: #fff; }
+.mast-nav .nav-cta:hover { background: var(--accent); color: var(--color-surface); }
 
 /* ---------- Hero ---------- */
 .hero {
@@ -1011,7 +1054,7 @@ body.front-page footer.wp-block-template-part {
   align-items: baseline;
   padding: 28px 0;
   border-bottom: 1px solid var(--rule);
-  transition: background 0.2s;
+  transition: background var(--transition-standard);
   text-decoration: none;
   color: inherit;
 }
@@ -1065,7 +1108,7 @@ body.front-page footer.wp-block-template-part {
 .toc-meta .arrow {
   display: inline-block;
   margin-left: 6px;
-  transition: transform 0.2s;
+  transition: transform var(--transition-standard);
 }
 .toc-row:hover .arrow { transform: translateX(4px); color: var(--accent); }
 
@@ -1206,7 +1249,7 @@ body.front-page footer.wp-block-template-part {
 /* ---------- Site footer (custom) ---------- */
 .site-footer {
   background: var(--ink);
-  color: #c5c8cf;
+  color: var(--color-footer-text);
 }
 .site-footer-top {
   max-width: var(--max);
@@ -1216,27 +1259,27 @@ body.front-page footer.wp-block-template-part {
   grid-template-columns: 1.3fr 1fr 1fr 1fr;
   gap: 56px;
 }
-.site-footer .brand-title { color: #fff; }
-.site-footer .brand-sub   { color: #7d828c; }
-.site-footer .brand-mark  { border-color: #fff; background: transparent; }
-.site-footer .brand-mark::before { border-color: #fff; }
-.site-footer .brand-mark span { color: #fff; }
+.site-footer .brand-title { color: var(--color-surface); }
+.site-footer .brand-sub   { color: var(--color-ink-400); }
+.site-footer .brand-mark  { border-color: var(--color-surface); background: transparent; }
+.site-footer .brand-mark::before { border-color: var(--color-surface); }
+.site-footer .brand-mark span { color: var(--color-surface); }
 .site-footer h4 {
   font-family: var(--mono);
   font-size: 11px;
   letter-spacing: 0.2em;
   text-transform: uppercase;
-  color: #fff;
+  color: var(--color-surface);
   margin: 0 0 18px;
   font-weight: 500;
 }
 .site-footer ul { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 10px; }
-.site-footer ul a { color: #c5c8cf; font-size: 14px; text-decoration: none; }
-.site-footer ul a:hover { color: #fff; }
-.site-footer ul a:focus-visible { outline-color: #fff; }
-.site-footer p { font-size: 14px; line-height: 1.6; color: #9aa0a8; margin: 0 0 14px; }
+.site-footer ul a { color: var(--color-footer-text); font-size: 14px; text-decoration: none; }
+.site-footer ul a:hover { color: var(--color-surface); }
+.site-footer ul a:focus-visible { outline-color: var(--color-surface); }
+.site-footer p { font-size: 14px; line-height: 1.6; color: var(--color-ink-300); margin: 0 0 14px; }
 .site-footer-bottom {
-  border-top: 1px solid #2c333d;
+  border-top: 1px solid var(--color-ink-700);
   max-width: var(--max);
   margin: 0 auto;
   padding: 22px var(--gutter);
@@ -1247,7 +1290,7 @@ body.front-page footer.wp-block-template-part {
   font-size: 11px;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: #7d828c;
+  color: var(--color-ink-400);
 }
 
 /* ---------- Entry animation ---------- */
@@ -1390,7 +1433,7 @@ body.front-page footer.wp-block-template-part {
 
 /* ---------- Article body (reading view) ---------- */
 .article {
-  max-width: 760px;
+  max-width: var(--layout-reading);
   margin: 0 auto;
   padding: 64px var(--gutter) 96px;
 }
@@ -1547,7 +1590,7 @@ body.front-page footer.wp-block-template-part {
   appearance: none;
 }
 .chip.active,
-.chip:focus { background: var(--ink); color: #fff; border-color: var(--ink); outline: none; }
+.chip:focus { background: var(--ink); color: var(--color-surface); border-color: var(--ink); outline: none; }
 .chip:hover  { border-color: var(--accent); }
 
 /* ---------- Archive: decade rows ---------- */
@@ -1680,7 +1723,7 @@ body.front-page footer.wp-block-template-part {
   font-family: var(--sans);
   font-size: 15px;
   padding: 12px 14px;
-  background: #fff;
+  background: var(--color-surface);
   border: 1px solid var(--rule);
   color: var(--ink);
   border-radius: 0;
