@@ -41,3 +41,54 @@ add_filter(
 	10,
 	3
 );
+
+/**
+ * Return one Author's normalized public email policy.
+ *
+ * Empty legacy metadata deliberately follows the global setting.
+ *
+ * @param int $author_id Author post ID.
+ * @return string global, show, or hide.
+ */
+function unilaglaw_get_author_email_visibility( $author_id ) {
+	$visibility = sanitize_key( (string) get_post_meta( absint( $author_id ), 'public_email_visibility', true ) );
+
+	return in_array( $visibility, array( 'show', 'hide' ), true ) ? $visibility : 'global';
+}
+
+/**
+ * Determine whether an Author's email may be included in public HTML.
+ *
+ * @param int $author_id Author post ID.
+ * @return bool
+ */
+function unilaglaw_should_display_author_email( $author_id ) {
+	$author_id = absint( $author_id );
+	if ( ! $author_id || 'article_author' !== get_post_type( $author_id ) ) {
+		return false;
+	}
+
+	$visibility = unilaglaw_get_author_email_visibility( $author_id );
+	if ( 'show' === $visibility ) {
+		return true;
+	}
+	if ( 'hide' === $visibility ) {
+		return false;
+	}
+
+	return (bool) unilaglaw_get_setting( 'show_public_author_emails', false );
+}
+
+/**
+ * Return a sanitized public Author email only when policy permits it.
+ *
+ * @param int $author_id Author post ID.
+ * @return string
+ */
+function unilaglaw_get_public_author_email( $author_id ) {
+	if ( ! unilaglaw_should_display_author_email( $author_id ) ) {
+		return '';
+	}
+
+	return sanitize_email( (string) get_post_meta( absint( $author_id ), 'email', true ) );
+}

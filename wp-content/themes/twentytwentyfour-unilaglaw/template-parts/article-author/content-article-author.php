@@ -16,7 +16,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 $post_id     = get_the_ID();
 $author_name = get_the_title();
 $institution = function_exists( 'get_field' ) ? get_field( 'institution', $post_id ) : '';
-$email       = function_exists( 'get_field' ) ? get_field( 'email', $post_id ) : '';
+$email       = unilaglaw_get_public_author_email( $post_id );
 $bio         = function_exists( 'get_field' ) ? get_field( 'author_bio', $post_id ) : '';
 $photo       = function_exists( 'get_field' ) ? get_field( 'profile_picture', $post_id ) : '';
 $photo_data  = unilaglaw_normalize_image( $photo, $author_name );

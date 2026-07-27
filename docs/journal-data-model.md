@@ -90,11 +90,13 @@ Location: `post_type == article_author`
 | `author_bio` | Textarea | String |
 | `institution` | Text | String |
 | `email` | Email | String |
+| `public_email_visibility` | Select | `global`, `show`, or `hide` |
 | `profile_picture` | Image | Array, single |
 
-Public Author email output is controlled separately from the relationship
-schema. Templates must validate and escape any address that is permitted for
-public display.
+Public Author email output combines `public_email_visibility` with the global
+Journal Settings policy. Missing legacy metadata means `global`. Templates must
+use `unilaglaw_get_public_author_email()` so hidden addresses never enter public
+HTML.
 
 ### Submitted Paper Details
 

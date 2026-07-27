@@ -65,6 +65,34 @@
             "append": ""
         },
         {
+            "key": "field_6a4f100336ef3",
+            "label": "Public Email Visibility",
+            "name": "public_email_visibility",
+            "aria-label": "",
+            "type": "select",
+            "instructions": "Choose whether this Author's contact link follows the journal-wide policy, is shown, or is hidden. Any public email address can be harvested.",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "choices": {
+                "global": "Use global setting",
+                "show": "Show",
+                "hide": "Hide"
+            },
+            "default_value": "global",
+            "return_format": "value",
+            "multiple": 0,
+            "allow_null": 0,
+            "allow_in_bindings": 0,
+            "ui": 0,
+            "ajax": 0,
+            "placeholder": ""
+        },
+        {
             "key": "field_6a13337e36ef2",
             "label": "Profile Picture",
             "name": "profile_picture",
@@ -112,5 +140,5 @@
     "display_title": "",
     "allow_ai_access": false,
     "ai_description": "",
-    "modified": 1785078816
+    "modified": 1785152401
 }

@@ -156,6 +156,49 @@ def check_acf_pdf_fields() -> None:
             fail("ACF pdf_file: mime_types must be pdf")
 
 
+def check_author_email_privacy() -> None:
+    path = THEME / "acf-json/group_6a13334f0fc6a.json"
+    try:
+        group = json.loads(read(path))
+    except json.JSONDecodeError:
+        return
+
+    fields = {
+        field.get("key"): field
+        for field in group.get("fields", [])
+        if isinstance(field, dict)
+    }
+    visibility = fields.get("field_6a4f100336ef3")
+    if not visibility:
+        fail("Author privacy contract missing: exact visibility field key")
+    else:
+        if visibility.get("name") != "public_email_visibility":
+            fail("Author privacy field has the wrong name")
+        if visibility.get("type") != "select":
+            fail("Author privacy field must be a select")
+        if visibility.get("default_value") != "global":
+            fail("Author privacy field must default to the global policy")
+        if set(visibility.get("choices", {})) != {"global", "show", "hide"}:
+            fail("Author privacy field choices must be global, show, and hide")
+
+    authors = read(THEME / "inc/authors.php")
+    template = read(
+        THEME / "template-parts/article-author/content-article-author.php"
+    )
+    settings = read(THEME / "inc/settings.php")
+    for needle, label in {
+        "unilaglaw_should_display_author_email": "email policy helper",
+        "unilaglaw_get_public_author_email": "public email helper",
+        "show_public_author_emails": "global privacy setting",
+    }.items():
+        if needle not in authors + template:
+            fail(f"Author privacy contract missing: {label}")
+    if "'show_public_author_emails'  => false" not in settings:
+        fail("Author privacy regression: global email visibility is not hidden by default")
+    if "get_field( 'email'" in template or "get_post_meta( $post_id, 'email'" in template:
+        fail("Author privacy regression: template reads private email directly")
+
+
 def main() -> int:
     read(ROOT / "README.md")
     check_json()
@@ -163,6 +206,7 @@ def main() -> int:
     check_javascript()
     check_php_regressions()
     check_acf_pdf_fields()
+    check_author_email_privacy()
 
     if ERRORS:
         print("Static checks failed:", file=sys.stderr)
