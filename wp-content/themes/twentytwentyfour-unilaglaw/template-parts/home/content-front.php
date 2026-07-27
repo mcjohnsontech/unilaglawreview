@@ -17,6 +17,7 @@ $issue_articles = $current_issue ? unilaglaw_get_issue_articles( $current_issue-
 
 $lead_article = ! empty( $issue_articles ) ? $issue_articles[0] : null;
 $toc_articles = $issue_articles;
+$editor_note  = $current_issue && function_exists( 'get_field' ) ? trim( (string) get_field( 'editor_note', $current_issue->ID ) ) : '';
 
 $current_year    = gmdate( 'Y' );
 $issue_year      = $current_issue ? get_the_date( 'Y', $current_issue ) : $current_year;
@@ -26,12 +27,11 @@ $issue_title_raw = $current_issue ? get_the_title( $current_issue ) : '';
 $badge_parts = array();
 if ( $volume_title )    $badge_parts[] = unilaglaw_format_journal_label( $volume_title, 'volume' );
 if ( $issue_title_raw ) $badge_parts[] = unilaglaw_format_journal_label( $issue_title_raw, 'issue' );
-$badge_parts[] = $issue_year;
+$badge_parts[] = $current_issue ? $issue_year : '';
+$badge_parts   = array_filter( $badge_parts );
 $badge_text = implode( ' · ', $badge_parts );
 
-$current_issue_url = $current_issue
-	? get_permalink( $current_issue )
-	: get_post_type_archive_link( 'issue' );
+$current_issue_url = $current_issue ? get_permalink( $current_issue ) : '';
 $submissions_page = get_page_by_path( 'submissions' );
 $submissions_url  = $submissions_page ? get_permalink( $submissions_page ) : home_url( '/submissions/' );
 $about_page  = get_page_by_path( 'about' );
@@ -55,7 +55,7 @@ if ( $front_page_id ) {
       <?php if ( $badge_text ) : ?>
         <span class="badge"><span class="dot"></span><?php echo esc_html( $badge_text ); ?></span>
       <?php endif; ?>
-      <span class="badge solid"><?php esc_html_e( 'New issue · Out now', 'unilaglaw' ); ?></span>
+      <?php if ( $current_issue ) : ?><span class="badge solid"><?php esc_html_e( 'Current issue', 'unilaglaw' ); ?></span><?php endif; ?>
       <?php if ( ! empty( $issue_articles ) ) : ?>
         <span class="eyebrow">
           <span class="num"><?php echo esc_html( sprintf( '%02d', count( $issue_articles ) ) ); ?></span>
@@ -71,17 +71,16 @@ if ( $front_page_id ) {
           <?php if ( $current_issue && get_the_title( $current_issue ) ) :
             echo esc_html( get_the_title( $current_issue ) );
           else :
-            echo wp_kses(
-              __( 'The quiet <em>jurisprudence</em><br>of Nigerian federalism.', 'unilaglaw' ),
-              array( 'em' => array(), 'br' => array() )
-            );
+            echo esc_html( get_bloginfo( 'name' ) ?: __( 'Journal', 'unilaglaw' ) );
           endif; ?>
         </h1>
 
         <?php if ( $current_issue && has_excerpt( $current_issue ) ) : ?>
           <p class="lead" style="max-width:56ch;"><?php echo wp_kses_post( get_the_excerpt( $current_issue ) ); ?></p>
+        <?php elseif ( get_bloginfo( 'description' ) ) : ?>
+          <p class="lead" style="max-width:56ch;"><?php echo esc_html( get_bloginfo( 'description' ) ); ?></p>
         <?php else : ?>
-          <p class="lead" style="max-width:56ch;"><?php esc_html_e( 'A peer-reviewed journal of legal scholarship from the Faculty of Law, University of Lagos — publishing rigorous analysis of African law, comparative constitutionalism, and the legal questions shaping West Africa, since 1968.', 'unilaglaw' ); ?></p>
+          <p class="lead" style="max-width:56ch;"><?php esc_html_e( 'No current issue has been published yet.', 'unilaglaw' ); ?></p>
         <?php endif; ?>
 
         <div style="display:flex;gap:14px;flex-wrap:wrap;margin-top:8px;">
@@ -107,8 +106,14 @@ if ( $front_page_id ) {
               ? esc_html( sprintf( '(%s) %s UNILAG L. Rev.', $issue_year, unilaglaw_format_journal_label( $volume_title, 'volume', 'bare' ) ) )
               : 'UNILAG L. Rev.';
           ?></dd>
-          <dt><?php esc_html_e( 'ISSN', 'unilaglaw' ); ?></dt>
-          <dd>0331-7064 &middot; Online: 2536-7986</dd>
+          <?php
+          $print_issn = trim( (string) unilaglaw_get_setting( 'print_issn', '' ) );
+          $online_issn = trim( (string) unilaglaw_get_setting( 'online_issn', '' ) );
+          if ( $print_issn || $online_issn ) :
+          ?>
+            <dt><?php esc_html_e( 'ISSN', 'unilaglaw' ); ?></dt>
+            <dd><?php echo esc_html( implode( ' · ', array_filter( array( $print_issn, $online_issn ? sprintf( __( 'Online: %s', 'unilaglaw' ), $online_issn ) : '' ) ) ) ); ?></dd>
+          <?php endif; ?>
         </dl>
       </aside>
 
@@ -127,11 +132,11 @@ if ( $front_page_id ) {
 <!-- =================== JUMP NAV =================== -->
 <nav class="jump" aria-label="<?php esc_attr_e( 'On this page', 'unilaglaw' ); ?>">
   <div class="jump-inner">
-    <a class="jump-item" href="#lead"><span class="n">01</span> <?php esc_html_e( 'Lead article', 'unilaglaw' ); ?></a>
+    <?php if ( $lead_article ) : ?><a class="jump-item" href="#lead"><span class="n">01</span> <?php esc_html_e( 'Lead article', 'unilaglaw' ); ?></a><?php endif; ?>
     <a class="jump-item" href="#issue"><span class="n">02</span> <?php esc_html_e( 'In this issue', 'unilaglaw' ); ?></a>
     <a class="jump-item" href="#forum"><span class="n">03</span> <?php esc_html_e( 'Forum', 'unilaglaw' ); ?></a>
     <a class="jump-item" href="#departments"><span class="n">04</span> <?php esc_html_e( 'Departments', 'unilaglaw' ); ?></a>
-    <a class="jump-item" href="#editorial"><span class="n">05</span> <?php esc_html_e( 'Editorial', 'unilaglaw' ); ?></a>
+    <?php if ( $editor_note ) : ?><a class="jump-item" href="#editorial"><span class="n">05</span> <?php esc_html_e( 'Editorial', 'unilaglaw' ); ?></a><?php endif; ?>
     <a class="jump-item" href="#submit"><span class="n">06</span> <?php esc_html_e( 'Submit', 'unilaglaw' ); ?></a>
   </div>
 </nav>
@@ -266,12 +271,6 @@ $forum_posts = get_posts( array(
 	'order'          => 'DESC',
 ) );
 $forum_archive_url = get_post_type_archive_link( 'forum_post' );
-$forum_placeholders = array(
-	array( '01', 'Nov 14', __( 'What the Tax Reform Acts actually changed.', 'unilaglaw' ), __( 'A clause-by-clause read of the four 2025 fiscal statutes — what is genuinely new, what is repackaged, and what the courts will have to untangle.', 'unilaglaw' ) ),
-	array( '02', 'Nov 07', __( 'A judgment in search of a doctrine.', 'unilaglaw' ), __( "The Court of Appeal's recent decision on social media regulation leaves the proportionality test gestured at but undeveloped.", 'unilaglaw' ) ),
-	array( '03', 'Oct 31', __( 'Should the NBA have a competition mandate?', 'unilaglaw' ), __( 'The Federal Competition and Consumer Protection Commission has avoided the legal services market. The justification is weakening.', 'unilaglaw' ) ),
-	array( '04', 'Oct 24', __( 'Customary land tenure after the Lagos State directive.', 'unilaglaw' ), __( "A practitioner's note on what the September circular changes for family land transactions — and what it deliberately does not.", 'unilaglaw' ) ),
-);
 ?>
 <section id="forum" style="padding:96px 0 64px;">
   <div class="wrap">
@@ -294,16 +293,9 @@ $forum_placeholders = array(
             <a class="card-more" href="<?php echo esc_url( get_permalink( $fpost ) ); ?>"><?php esc_html_e( 'Read essay →', 'unilaglaw' ); ?></a>
           </div>
         <?php endforeach;
-      else :
-        foreach ( $forum_placeholders as list( $num, $date, $title, $body ) ) : ?>
-          <div class="card">
-            <div class="card-num"><?php echo esc_html( $num . ' · ' . $date ); ?></div>
-            <h3 class="card-title"><?php echo esc_html( $title ); ?></h3>
-            <p class="card-body"><?php echo esc_html( $body ); ?></p>
-            <span class="card-more card-more--unavailable"><?php esc_html_e( 'Coming soon', 'unilaglaw' ); ?></span>
-          </div>
-        <?php endforeach;
-      endif; ?>
+      else : ?>
+        <p><?php esc_html_e( 'No Forum essays have been published yet.', 'unilaglaw' ); ?></p>
+      <?php endif; ?>
     </div>
     <?php if ( ! empty( $forum_posts ) && $forum_archive_url ) : ?>
       <div style="margin-top:32px;text-align:center;">
@@ -323,45 +315,36 @@ $forum_placeholders = array(
     <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:48px 56px;">
       <?php
       $departments = array(
-        array( '01', __( 'Articles', 'unilaglaw' ),           __( 'Full-length, peer-reviewed scholarship of 20–50 pages on questions of Nigerian, African and comparative law.', 'unilaglaw' ),        get_post_type_archive_link( 'article' ) ?: '#' ),
-        array( '02', __( 'Case Notes', 'unilaglaw' ),         __( 'Focused commentary on a single decision — what was held, why it matters, where it may lead.', 'unilaglaw' ),                       '#' ),
-        array( '03', __( 'Legislative Review', 'unilaglaw' ), __( 'Analysis of bills before the National Assembly and selected state houses, with comparative scaffolding.', 'unilaglaw' ),            '#' ),
-        array( '04', __( 'Student Essays', 'unilaglaw' ),     __( 'A juried selection of the strongest LL.B. and LL.M. essays from each academic year.', 'unilaglaw' ),                               '#' ),
-        array( '05', __( 'Book Reviews', 'unilaglaw' ),       __( 'Reviews of monographs and edited collections of significance to Nigerian and African legal thought.', 'unilaglaw' ),               '#' ),
-        array( '06', __( 'Symposia', 'unilaglaw' ),           __( "Themed clusters of essays, usually arising from the Faculty's annual law conference.", 'unilaglaw' ),                              '#' ),
+        array( '01', __( 'Articles', 'unilaglaw' ),           __( 'Full-length, peer-reviewed scholarship of 20–50 pages on questions of Nigerian, African and comparative law.', 'unilaglaw' ),        get_post_type_archive_link( 'article' ) ),
+        array( '02', __( 'Case Notes', 'unilaglaw' ),         __( 'Focused commentary on a single decision — what was held, why it matters, where it may lead.', 'unilaglaw' ),                       '' ),
+        array( '03', __( 'Legislative Review', 'unilaglaw' ), __( 'Analysis of bills before the National Assembly and selected state houses, with comparative scaffolding.', 'unilaglaw' ),            '' ),
+        array( '04', __( 'Student Essays', 'unilaglaw' ),     __( 'A juried selection of the strongest LL.B. and LL.M. essays from each academic year.', 'unilaglaw' ),                               '' ),
+        array( '05', __( 'Book Reviews', 'unilaglaw' ),       __( 'Reviews of monographs and edited collections of significance to Nigerian and African legal thought.', 'unilaglaw' ),               '' ),
+        array( '06', __( 'Symposia', 'unilaglaw' ),           __( "Themed clusters of essays, usually arising from the Faculty's annual law conference.", 'unilaglaw' ),                              '' ),
       );
       foreach ( $departments as list( $num, $title, $desc, $url ) ) : ?>
         <div>
           <div style="font-family:var(--mono);font-size:11px;letter-spacing:.2em;color:var(--accent);margin-bottom:12px;"><?php echo esc_html( $num ); ?></div>
           <h3 style="font-family:var(--serif);font-size:26px;font-weight:500;margin:0 0 10px;color:var(--ink);"><?php echo esc_html( $title ); ?></h3>
           <p style="font-size:15px;color:var(--ink-3);margin:0 0 14px;line-height:1.55;"><?php echo esc_html( $desc ); ?></p>
-          <a class="read-more" href="<?php echo esc_url( $url ); ?>"><?php esc_html_e( 'Browse →', 'unilaglaw' ); ?></a>
+          <?php if ( $url ) : ?><a class="read-more" href="<?php echo esc_url( $url ); ?>"><?php esc_html_e( 'Browse →', 'unilaglaw' ); ?></a><?php endif; ?>
         </div>
       <?php endforeach; ?>
     </div>
   </div>
 </section>
 
+<?php if ( $editor_note ) : ?>
 <!-- =================== EDITORIAL =================== -->
 <section id="editorial" style="padding:120px 0;">
   <div class="wrap">
     <div class="section-label" style="margin-bottom:32px;"><span class="num">05</span><span><?php esc_html_e( 'From the Editor-in-Chief', 'unilaglaw' ); ?></span></div>
-    <div style="display:grid;grid-template-columns:1fr 2fr;gap:64px;align-items:start;">
-      <div>
-        <div class="imgslot" data-label="<?php esc_attr_e( 'Editor portrait', 'unilaglaw' ); ?>" style="aspect-ratio:4/5;min-height:0;"></div>
-        <div style="margin-top:18px;font-family:var(--serif);font-style:italic;font-size:19px;color:var(--ink);"><?php esc_html_e( 'Editor-in-Chief', 'unilaglaw' ); ?></div>
-        <div style="font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-4);margin-top:4px;"><?php echo $volume_title ? esc_html( unilaglaw_format_journal_label( $volume_title, 'volume' ) ) : esc_html__( 'UNILAG Law Review', 'unilaglaw' ); ?></div>
-      </div>
-      <div>
-        <p class="pullquote"><?php esc_html_e( "A law review's most important obligation is to publish what the moment demands — not what the moment finds comfortable.", 'unilaglaw' ); ?></p>
-        <div style="margin-top:36px;display:grid;grid-template-columns:1fr 1fr;gap:24px 56px;font-family:var(--serif);font-size:18px;line-height:1.55;color:var(--ink-2);">
-          <p style="margin:0;"><?php esc_html_e( 'In this volume our editors set out to assemble a conversation, not a catalogue. The articles you will find here speak to one another — across jurisdictions, across decades, and at times across the table.', 'unilaglaw' ); ?></p>
-          <p style="margin:0;"><?php esc_html_e( "We thank our anonymous reviewers, our student editors, and the scholars who entrust us with their work. The next volume's call for papers is now open.", 'unilaglaw' ); ?></p>
-        </div>
-      </div>
+    <div class="ulr-editor-content" style="max-width:820px;">
+      <?php echo wp_kses_post( wpautop( $editor_note ) ); ?>
     </div>
   </div>
 </section>
+<?php endif; ?>
 
 <!-- =================== SUBMIT CTA =================== -->
 <section id="submit" style="background:var(--ink);color:#fff;padding:96px 0;">

@@ -47,7 +47,6 @@ if ( have_posts() ) {
         array( __( 'Word limit · Note',    'unilaglaw' ), '3,000 – 6,000'   ),
         array( __( 'Style',                'unilaglaw' ), 'OSCOLA-NG'        ),
         array( __( 'Review',               'unilaglaw' ), __( 'Double-blind', 'unilaglaw' ) ),
-        array( __( 'Decision in',          'unilaglaw' ), __( '~ 42 days',    'unilaglaw' ) ),
       );
       ?>
       <dl style="display:grid;grid-template-columns:1fr;gap:14px;margin:0;font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;">
@@ -76,9 +75,9 @@ if ( have_posts() ) {
     <div>
       <div class="section-label" style="margin-bottom:22px;"><span class="num">01</span><span><?php esc_html_e( 'How it works', 'unilaglaw' ); ?></span></div>
       <h2 class="h-serif" style="font-size:clamp(32px,4vw,52px);margin:0;">
-        <?php echo wp_kses( __( 'Five steps. <em style="color:var(--accent);">Forty-two days.</em>', 'unilaglaw' ), array( 'em' => array( 'style' => array() ) ) ); ?>
+        <?php echo wp_kses( __( 'Five steps. <em style="color:var(--accent);">A careful review.</em>', 'unilaglaw' ), array( 'em' => array( 'style' => array() ) ) ); ?>
       </h2>
-      <p style="font-family:var(--serif);font-size:18px;color:var(--ink-2);margin-top:22px;"><?php esc_html_e( 'From submission to first decision, our median turnaround is six weeks. This is the path your manuscript will take.', 'unilaglaw' ); ?></p>
+      <p style="font-family:var(--serif);font-size:18px;color:var(--ink-2);margin-top:22px;"><?php esc_html_e( 'Each manuscript follows the review path below. Timing varies with subject matter and reviewer availability.', 'unilaglaw' ); ?></p>
     </div>
     <div>
       <?php
@@ -90,7 +89,7 @@ if ( have_posts() ) {
         ),
         array(
           '02', __( 'Editorial screen', 'unilaglaw' ),
-          __( 'The senior editorial team conducts an initial screen for scope, originality and fit. Approximately one in three submissions clears this stage and advances to peer review.', 'unilaglaw' ),
+          __( 'The senior editorial team conducts an initial screen for scope, originality and fit before deciding whether a submission advances to peer review.', 'unilaglaw' ),
           __( 'Days 1 – 7', 'unilaglaw' ),
         ),
         array(
