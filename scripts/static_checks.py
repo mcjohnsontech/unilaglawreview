@@ -231,6 +231,83 @@ def check_journal_health() -> None:
         fail("PDF settings regression: dashboard host allowlist is ignored")
 
 
+def check_editorial_controls() -> None:
+    settings = read(THEME / "inc/settings.php")
+    template_tags = read(THEME / "inc/template-tags.php")
+    controls = read(THEME / "inc/editorial-controls.php")
+    authors = read(THEME / "inc/authors.php")
+    functions_php = read(THEME / "functions.php")
+    workflow = read(ROOT / ".github/workflows/quality.yml")
+    homepage = read(THEME / "template-parts/home/content-front.php")
+    about = read(THEME / "page-about.php")
+    submissions_page = read(THEME / "page-submissions.php")
+
+    for needle, label in {
+        "function unilaglaw_get_default_settings": "default settings helper",
+        "function unilaglaw_get_settings": "merged settings helper",
+        "function unilaglaw_get_setting": "single setting helper",
+        "'schema_version'": "settings schema version",
+        "wp_parse_args(": "safe default merge",
+        "register_setting(": "Settings API registration",
+        "unilaglaw_settings_capability": "filterable settings capability",
+    }.items():
+        if needle not in settings:
+            fail(f"Journal Settings contract missing: {label}")
+
+    for needle, label in {
+        "current_issue_id": "explicit Current Issue setting",
+        "post_status'    => 'publish'": "published Current Issue fallback",
+        "function unilaglaw_get_current_issue": "Current Issue resolver",
+    }.items():
+        if needle not in settings + template_tags:
+            fail(f"Current Issue contract missing: {label}")
+
+    for needle, label in {
+        "field_6a4f2001c5268": "exact lead Article field key",
+        "unilaglaw_get_issue_lead_article": "lead Article resolver",
+        "$issue_id !== absint( get_post_meta( $lead->ID, 'issue', true ) )": "lead relationship validation",
+        "Fallback ordering is menu_order, publication date, then post ID": "documented fallback ordering",
+    }.items():
+        if needle not in controls + template_tags:
+            fail(f"Lead Article contract missing: {label}")
+
+    for needle, label in {
+        "field_6a1331d8d1b7f": "exact Authors field key",
+        "unilaglaw_normalize_authors_acf_value": "multi-author normalization",
+        '\'"\' . intval( $author_id ) . \'"\'': "precise serialized Author lookup",
+        "'posts_per_page' => $page_size": "bounded Author query",
+    }.items():
+        if needle not in authors + template_tags:
+            fail(f"Multi-author contract missing: {label}")
+
+    for key in (
+        "article_archive_page_size",
+        "issue_archive_page_size",
+        "volume_archive_page_size",
+        "author_archive_page_size",
+    ):
+        if key not in settings + functions_php:
+            fail(f"Archive settings contract missing: {key}")
+    if "max( 6, min( 48, $page_size ) )" not in settings:
+        fail("Archive settings regression: page sizes are not clamped to 6-48")
+
+    for version in ('"7.4"', '"8.1"', '"8.2"'):
+        if version not in workflow:
+            fail(f"CI matrix contract missing: PHP {version.strip(chr(34))}")
+    if "matrix.php" not in workflow:
+        fail("CI matrix contract missing: shared matrix job")
+
+    for needle, label in {
+        "forum_placeholders": "sample Forum posts",
+        "42 days": "invented review metric",
+        "18 %": "invented acceptance metric",
+        "median turnaround": "invented turnaround claim",
+        "href=\"#\"": "broken placeholder link",
+    }.items():
+        if needle in homepage + about + submissions_page:
+            fail(f"Frontend resilience regression: {label}")
+
+
 def main() -> int:
     read(ROOT / "README.md")
     check_json()
@@ -240,6 +317,7 @@ def main() -> int:
     check_acf_pdf_fields()
     check_author_email_privacy()
     check_journal_health()
+    check_editorial_controls()
 
     if ERRORS:
         print("Static checks failed:", file=sys.stderr)
