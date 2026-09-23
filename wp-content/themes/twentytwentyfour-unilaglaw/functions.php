@@ -12,6 +12,13 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit; // Exit if accessed directly.
 }
 
+if ( ! function_exists( 'unilaglaw_get_setting' ) ) {
+	wp_die(
+		'Law Review Core must be active for the Unilag Law Review theme to operate.',
+		'Law Review Core dependency missing'
+	);
+}
+
 /**
  * Enqueue parent theme styles.
  *
@@ -140,52 +147,9 @@ function unilaglaw_output_release_marker() {
 }
 add_action( 'wp_head', 'unilaglaw_output_release_marker', 1 );
 
-require_once get_stylesheet_directory() . '/inc/settings.php';
 require_once get_stylesheet_directory() . '/inc/template-tags.php';
 require_once get_stylesheet_directory() . '/inc/authors.php';
 require_once get_stylesheet_directory() . '/inc/editorial-controls.php';
 require_once get_stylesheet_directory() . '/inc/journal-health.php';
 require_once get_stylesheet_directory() . '/inc/block-patterns.php';
 require_once get_stylesheet_directory() . '/inc/submissions.php';
-
-/**
- * Register the query variable used by paginated Author Article lists.
- *
- * @param string[] $query_vars Public query variables.
- * @return string[]
- */
-function unilaglaw_register_author_pagination_query_var( $query_vars ) {
-	$query_vars[] = 'author_articles_page';
-	return $query_vars;
-}
-add_filter( 'query_vars', 'unilaglaw_register_author_pagination_query_var' );
-
-/**
- * Keep public journal archives bounded and consistently paginated.
- *
- * @param WP_Query $query Main query.
- */
-function unilaglaw_configure_journal_archives( $query ) {
-	if ( is_admin() || ! $query->is_main_query() || ! $query->is_post_type_archive( array( 'article', 'issue', 'volume' ) ) ) {
-		return;
-	}
-
-	$post_type = $query->get( 'post_type' );
-	if ( is_array( $post_type ) ) {
-		$post_type = reset( $post_type );
-	}
-
-	$page_size_settings = array(
-		'article' => 'article_archive_page_size',
-		'issue'   => 'issue_archive_page_size',
-		'volume'  => 'volume_archive_page_size',
-	);
-	$setting_key        = isset( $page_size_settings[ $post_type ] ) ? $page_size_settings[ $post_type ] : '';
-	$page_size          = $setting_key ? absint( unilaglaw_get_setting( $setting_key, 12 ) ) : 12;
-	$page_size          = max( 6, min( 48, $page_size ) );
-
-	$query->set( 'post_status', 'publish' );
-	$query->set( 'posts_per_page', $page_size );
-	$query->set( 'ignore_sticky_posts', true );
-}
-add_action( 'pre_get_posts', 'unilaglaw_configure_journal_archives' );
