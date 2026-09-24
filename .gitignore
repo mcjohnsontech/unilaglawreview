@@ -32,12 +32,17 @@
 
 # Third-party plugins are installed outside version control. Add a deliberate
 # exception only when an owned custom plugin is introduced and documented.
-/wp-content/plugins/
+# /wp-content/plugins/
 
 # Ignore all themes except the owned journal theme.
 /wp-content/themes/*
 !/wp-content/themes/twentytwentyfour-unilaglaw/
 !/wp-content/themes/twentytwentyfour-unilaglaw/**
+
+# Ignore all the plugins except the owned custom plugin.
+/wp-content/plugins/*
+!/wp-content/plugins/law-review-core/
+!/wp-content/plugins/law-review-core/**
 
 # Temporary relationship diagnostics and their output are never production
 # source. Copy the diagnostic into a local/staging environment only when needed,
